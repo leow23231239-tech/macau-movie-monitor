@@ -2,7 +2,7 @@ import { isTargetMovie } from '../matcher.mjs';
 import { withPage } from '../browser.mjs';
 import { formatMacauDateTime } from './icirena.mjs';
 
-const EMPEROR_HOME = 'https://www.emperorcinemas.com/?wapid=ECML_WEB_PROD_S_MPS';
+const EMPEROR_HOME = 'https://www.emperorcinemas.com/?wapid=ECML_WEB_PROD_S_MPS&cinemaId=57011';
 const MACAU_CINEMA_ID = '57011';
 
 export async function scrapeEmperor(keywords) {
@@ -14,6 +14,7 @@ export async function scrapeEmperor(keywords) {
       if (!u.startsWith('https://gopgrayesa-api.icirena.ai/sync')) return;
       if (
         u.includes('method=gop.alipic.icirena.own.film.showing') ||
+        u.includes('method=gop.alipic.icirena.own.film.coming') ||
         u.includes('method=gop.alipic.icirena.own.film.soon') ||
         u.includes('method=gop.alipic.icirena.own.film.specialProgram')
       ) {
@@ -31,9 +32,11 @@ export async function scrapeEmperor(keywords) {
       while (films.length === 0 && Date.now() < deadline) {
         await page.waitForTimeout(400);
       }
-      // 一併點擊「特備節目」頁籤，確保不錯過馬拉松／特別場次
-      await page.locator('text=特備節目').first().click({ timeout: 1500 }).catch(() => {});
-      await page.waitForTimeout(1000);
+      // 一併點擊「即將上映」與「特備節目」頁籤，確保抓到預售及特典／馬拉松場次
+      for (const tabText of ['即將上映', '特備節目']) {
+        await page.locator(`text=${tabText}`).first().click({ timeout: 1500 }).catch(() => {});
+        await page.waitForTimeout(900);
+      }
     } finally {
       page.off('response', onHomeResponse);
     }
@@ -57,10 +60,18 @@ export async function scrapeEmperor(keywords) {
     for (const film of matchedMap.values()) {
       const targetUrl = `https://www.emperorcinemas.com/showtimes?wapid=ECML_WEB_PROD_S_MPS&filmUniqueId=${film.filmUniqueId}`;
       const collectedSchedules = [];
+      let queryConditionEmpty = false;
 
       const onSchedResponse = async (res) => {
         const u = res.url();
         if (!u.startsWith('https://gopgrayesa-api.icirena.ai/sync')) return;
+        if (u.includes('method=gop.alipic.icirena.own.schedule.queryCondition')) {
+          const json = await res.json().catch(() => null);
+          const dateInfos = json?.result?.bizValue?.showDateInfos;
+          if (Array.isArray(dateInfos) && dateInfos.length === 0) {
+            queryConditionEmpty = true;
+          }
+        }
         if (u.includes('method=gop.alipic.icirena.own.filmschedule.list')) {
           const json = await res.json().catch(() => null);
           if (Array.isArray(json?.result?.bizValue)) {
@@ -73,18 +84,20 @@ export async function scrapeEmperor(keywords) {
       try {
         await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
         const deadline = Date.now() + 10000;
-        while (collectedSchedules.length === 0 && Date.now() < deadline) {
-          await page.waitForTimeout(400);
+        while (collectedSchedules.length === 0 && !queryConditionEmpty && Date.now() < deadline) {
+          await page.waitForTimeout(350);
         }
-        // 嘗試點擊其他日期標籤，蒐集所有預售日期場次
-        const dateButtons = page.locator('text=/^(今日|\\d+月\\d+日)/');
-        const btnCount = Math.min(await dateButtons.count(), 10);
-        for (let i = 1; i < btnCount; i++) {
-          const prevLen = collectedSchedules.length;
-          await dateButtons.nth(i).click({ timeout: 2000 }).catch(() => {});
-          const waitEnd = Date.now() + 3000;
-          while (collectedSchedules.length === prevLen && Date.now() < waitEnd) {
-            await page.waitForTimeout(250);
+        if (!queryConditionEmpty && collectedSchedules.length > 0) {
+          // 嘗試點擊其他日期標籤，蒐集所有預售日期場次
+          const dateButtons = page.locator('text=/^(今日|\\d+月\\d+日)/');
+          const btnCount = Math.min(await dateButtons.count(), 10);
+          for (let i = 1; i < btnCount; i++) {
+            const prevLen = collectedSchedules.length;
+            await dateButtons.nth(i).click({ timeout: 2000 }).catch(() => {});
+            const waitEnd = Date.now() + 3000;
+            while (collectedSchedules.length === prevLen && Date.now() < waitEnd) {
+              await page.waitForTimeout(250);
+            }
           }
         }
       } finally {

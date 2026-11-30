@@ -16,11 +16,17 @@ export async function scrapeGalaxy(keywords) {
   const json = await res.json();
   const items = (json.data || []).filter((entry) => entry?.attributes?.langcode === 'zh-hant');
 
-  const matched = items.filter((entry) => {
+  const matchedMap = new Map();
+  for (const entry of items) {
     const attr = entry.attributes || {};
-    if (attr.is_movie_coming_soon) return false;
-    return isTargetMovie([attr.filmName, attr.filmAnotherName, attr.filmNameEn], keywords);
-  });
+    if (!attr.path) continue;
+    if (!isTargetMovie([attr.filmName, attr.filmAnotherName, attr.filmNameEn], keywords)) continue;
+    const key = attr.filmUniqueId || attr.filmLinkId || entry.id;
+    if (!matchedMap.has(key)) {
+      matchedMap.set(key, entry);
+    }
+  }
+  const matched = [...matchedMap.values()];
 
   if (matched.length === 0) {
     return [];

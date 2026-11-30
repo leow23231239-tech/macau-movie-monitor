@@ -75,12 +75,20 @@ export async function scrapeCGV(keywords) {
   }
   const html = await res.text();
   const payloadText = extractNextFPushText(html);
-  const ticketing = extractBalancedJsonArray(payloadText, 'ticketing');
-  if (!Array.isArray(ticketing)) {
-    throw new Error('CGV 首頁無法解析 ticketing 電影列表');
+  const ticketing = extractBalancedJsonArray(payloadText, 'ticketing') || [];
+  const upcoming = extractBalancedJsonArray(payloadText, 'upcoming') || [];
+  const movies = extractBalancedJsonArray(payloadText, 'movies') || [];
+  const allMoviesMap = new Map();
+  for (const m of [...ticketing, ...upcoming, ...movies]) {
+    if (m && m.id && !allMoviesMap.has(m.id)) {
+      allMoviesMap.set(m.id, m);
+    }
+  }
+  if (allMoviesMap.size === 0) {
+    throw new Error('CGV 首頁無法解析電影列表');
   }
 
-  const matched = ticketing.filter((m) => {
+  const matched = [...allMoviesMap.values()].filter((m) => {
     let zhName = '';
     let enName = '';
     try {
