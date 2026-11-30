@@ -127,4 +127,8 @@ test('bark URL normalization and payload generation', () => {
   assert.equal(normalizeText('少女與戰車～最終章～'), '少女與戰車 最終章');
   assert.equal(canonicalizeMovieTitle('4DX - 粵語版 - 魔法師的秘密王國'), '魔法師的秘密王國');
   assert.equal(canonicalizeMovieTitle('(粵語版) 魔法師的秘密王國'), '魔法師的秘密王國');
+  assert.notEqual(
+    canonicalizeMovieTitle('少女與戰車 最終章 第5話 特典場'),
+    canonicalizeMovieTitle('少女與戰車 最終章 第5話'),
+  );
 });

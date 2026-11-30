@@ -12,7 +12,11 @@ export async function scrapeEmperor(keywords) {
     const onHomeResponse = async (res) => {
       const u = res.url();
       if (!u.startsWith('https://gopgrayesa-api.icirena.ai/sync')) return;
-      if (u.includes('method=gop.alipic.icirena.own.film.showing') || u.includes('method=gop.alipic.icirena.own.film.soon')) {
+      if (
+        u.includes('method=gop.alipic.icirena.own.film.showing') ||
+        u.includes('method=gop.alipic.icirena.own.film.soon') ||
+        u.includes('method=gop.alipic.icirena.own.film.specialProgram')
+      ) {
         const json = await res.json().catch(() => null);
         if (Array.isArray(json?.result?.bizValue)) {
           films.push(...json.result.bizValue);
@@ -27,7 +31,9 @@ export async function scrapeEmperor(keywords) {
       while (films.length === 0 && Date.now() < deadline) {
         await page.waitForTimeout(400);
       }
-      await page.waitForTimeout(800);
+      // 一併點擊「特備節目」頁籤，確保不錯過馬拉松／特別場次
+      await page.locator('text=特備節目').first().click({ timeout: 1500 }).catch(() => {});
+      await page.waitForTimeout(1000);
     } finally {
       page.off('response', onHomeResponse);
     }
