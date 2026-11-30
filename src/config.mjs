@@ -10,8 +10,20 @@ export function loadConfig() {
     ? process.env.MOVIE_KEYWORDS.split(',').map((s) => s.trim()).filter(Boolean)
     : [];
 
+  const disabledSources = new Set(
+    (process.env.DISABLE_SOURCES || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
+  const sources = { ...fileConfig.sources };
+  for (const id of disabledSources) {
+    sources[id] = false;
+  }
+
   return {
     ...fileConfig,
+    sources,
     keywords: extraKeywords.length > 0 ? extraKeywords : fileConfig.keywords,
     barkUrl: (process.env.BARK_URL || '').trim(),
     testBark: process.env.TEST_BARK === 'true' || process.env.TEST_BARK === '1',

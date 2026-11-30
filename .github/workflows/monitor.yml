@@ -66,6 +66,8 @@ jobs:
           # 排程觸發時，單次任務內每隔 40 秒連續巡檢共約 130 秒；手動觸發時單次快速完成
           SCAN_DURATION_SECONDS: ${{ github.event_name == 'schedule' && '130' || '0' }}
           SCAN_INTERVAL_SECONDS: '40'
+          # HKMovie6 會封鎖 GitHub 雲端機房 IP (HTTP 403)，雲端改由其餘 8 個來源（含 6 大戲院官網）監控
+          DISABLE_SOURCES: 'hkmovie6'
         run: node src/index.mjs
 
       - name: 保存最新狀態至獨立 state 分支
