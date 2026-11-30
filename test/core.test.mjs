@@ -65,7 +65,7 @@ test('state deduplicates identical sessions and detects new dates or formats', (
   ]);
   assert.equal(res2.ticketAlerts.length, 0);
 
-  // 同戲院之後補開 MX4D 或新日期，應該再次通知
+  // 同戲院之後補開 MX4D 或新日期，應該再次通知，且優先採用特效廳 URL 與保留影廳資訊
   const res3 = processScanResults(state, [
     {
       sourceId: 'emperor',
@@ -78,7 +78,8 @@ test('state deduplicates identical sessions and detects new dates or formats', (
           date: '2026-12-03',
           time: '19:30',
           format: 'MX4D 日語版',
-          url: 'https://www.emperorcinemas.com/',
+          hall: 'MX4D 廳',
+          url: 'https://www.emperorcinemas.com/mx4d',
         },
       ],
     },
@@ -86,6 +87,8 @@ test('state deduplicates identical sessions and detects new dates or formats', (
   assert.equal(res3.ticketAlerts.length, 1);
   assert.equal(res3.ticketAlerts[0].isBrandNewCinema, false);
   assert.equal(res3.ticketAlerts[0].hasNewFormat, true);
+  assert.equal(res3.ticketAlerts[0].sessions[0].hall, 'MX4D 廳');
+  assert.equal(res3.ticketAlerts[0].url, 'https://www.emperorcinemas.com/mx4d');
 });
 
 test('state alerts once after consecutive error threshold', () => {

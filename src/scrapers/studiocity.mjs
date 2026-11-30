@@ -75,7 +75,7 @@ export async function scrapeStudioCity(keywords) {
     const version = film.dimensional || '2D';
     const lang = film.language || '';
     const format = lang ? `${version} ${lang}`.trim() : version;
-    const url = film.filmUniqueId
+    const fallbackUrl = film.filmUniqueId
       ? `https://movie.studiocity-macau.com/showtimes?wapid=SC_WEB_PROD_S_MPS&filmUniqueId=${film.filmUniqueId}&lang=zh-TW`
       : BOOKING_PAGE_URL;
 
@@ -85,7 +85,8 @@ export async function scrapeStudioCity(keywords) {
       date,
       time,
       format,
-      url,
+      hall: item.hallName || '',
+      url: item.ticketingUrl || fallbackUrl,
     });
   }
 

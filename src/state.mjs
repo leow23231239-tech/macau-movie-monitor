@@ -120,6 +120,8 @@ export function processScanResults(state, sourceResults, { errorThreshold = 6, n
         time: item.time || '未知時間',
         format: item.format || canonFormat,
         canonicalFormat: canonFormat,
+        hall: item.hall || '',
+        url: item.url || '',
         source: result.sourceName,
         discoveredAt: now,
       };
@@ -143,6 +145,7 @@ export function processScanResults(state, sourceResults, { errorThreshold = 6, n
           cinemaName,
           title: record.title,
           url: item.url || record.url,
+          hasSpecialFormatUrl: false,
           isBrandNewCinema,
           hasNewDate: false,
           hasNewFormat: false,
@@ -152,6 +155,11 @@ export function processScanResults(state, sourceResults, { errorThreshold = 6, n
         };
         newAlertsByCinema.set(movieKey, alertGroup);
       }
+      const isSpecialFmt = /MX4D|4DX|IMAX|Dolby/i.test(canonFormat);
+      if (item.url && isSpecialFmt && !alertGroup.hasSpecialFormatUrl) {
+        alertGroup.url = item.url;
+        alertGroup.hasSpecialFormatUrl = true;
+      }
       if (!isBrandNewCinema && isNewDate) alertGroup.hasNewDate = true;
       if (!isBrandNewCinema && isNewFormat) alertGroup.hasNewFormat = true;
       alertGroup.newFormats.add(item.format || canonFormat);
@@ -160,6 +168,8 @@ export function processScanResults(state, sourceResults, { errorThreshold = 6, n
         date: item.date,
         time: item.time,
         format: item.format || canonFormat,
+        hall: item.hall || '',
+        url: item.url || record.url,
         source: result.sourceName,
       });
     }

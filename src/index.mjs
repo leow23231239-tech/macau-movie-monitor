@@ -6,10 +6,15 @@ import { SOURCES } from './scrapers/index.mjs';
 
 function formatTicketAlertBody(alert) {
   const byDate = new Map();
+  const extraUrls = new Set();
   for (const s of alert.sessions) {
     const key = s.date || '未知日期';
     if (!byDate.has(key)) byDate.set(key, []);
-    byDate.get(key).push(`${s.time} (${s.format})`);
+    const hallTag = s.hall ? `｜${s.hall}` : '';
+    byDate.get(key).push(`${s.time} (${s.format}${hallTag})`);
+    if (s.url && s.url !== alert.url) {
+      extraUrls.add(s.url);
+    }
   }
 
   const lines = [`片名：${alert.title}`];
@@ -27,6 +32,9 @@ function formatTicketAlertBody(alert) {
   }
   if (sortedDates.length > 5) {
     lines.push(`...共 ${sortedDates.length} 天場次`);
+  }
+  if (extraUrls.size > 0) {
+    lines.push(`其他場次連結：${[...extraUrls].slice(0, 2).join(' ')}`);
   }
   return lines.join('\n');
 }

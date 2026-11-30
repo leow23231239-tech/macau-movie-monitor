@@ -108,6 +108,8 @@ export async function scrapeCGV(keywords) {
     }
     const detailPayload = extractNextFPushText(await detailRes.text());
     const shows = extractBalancedJsonArray(detailPayload, 'shows') || [];
+    const houses = extractBalancedJsonArray(detailPayload, 'houses') || [];
+    const houseMap = new Map(houses.map((h) => [h.id, h.name]));
 
     for (const show of shows) {
       if (!show.published || show.hold) continue;
@@ -117,6 +119,7 @@ export async function scrapeCGV(keywords) {
       const attrFormat = show.movie?.attr1?.name || (Array.isArray(movie.tags) ? movie.tags.find((t) => /4DX|2D|3D|IMAX|SphereX/i.test(t)) : '') || '2D';
       const dialect = show.movie?.dialect || '';
       const format = dialect ? `${attrFormat} ${dialect}`.trim() : attrFormat;
+      const hall = houseMap.get(show.house?.id) || '';
 
       screenings.push({
         cinema: 'CGV 影院（星皓廣場）',
@@ -124,6 +127,7 @@ export async function scrapeCGV(keywords) {
         date,
         time,
         format,
+        hall,
         url: movieUrl,
       });
     }

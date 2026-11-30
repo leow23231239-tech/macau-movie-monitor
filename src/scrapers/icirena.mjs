@@ -43,6 +43,7 @@ export function extractFromGetSchedules(bizValue, { cinema, title, url, filmUniq
           date,
           time,
           format,
+          hall: sched.hallName || sched.hallInformation || '',
           url,
         });
       }

@@ -1,7 +1,29 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+function loadDotEnv() {
+  const envPath = path.resolve(process.cwd(), '.env');
+  if (!fs.existsSync(envPath)) return;
+  try {
+    process.loadEnvFile(envPath);
+  } catch {
+    const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq <= 0) continue;
+      const key = trimmed.slice(0, eq).trim();
+      const val = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+      if (!(key in process.env)) {
+        process.env[key] = val;
+      }
+    }
+  }
+}
+
 export function loadConfig() {
+  loadDotEnv();
   const configPath = path.resolve(process.cwd(), 'config.json');
   const raw = fs.readFileSync(configPath, 'utf8');
   const fileConfig = JSON.parse(raw);

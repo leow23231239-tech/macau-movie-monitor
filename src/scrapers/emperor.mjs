@@ -68,7 +68,7 @@ export async function scrapeEmperor(keywords) {
         if (u.includes('method=gop.alipic.icirena.own.schedule.queryCondition')) {
           const json = await res.json().catch(() => null);
           const dateInfos = json?.result?.bizValue?.showDateInfos;
-          if (Array.isArray(dateInfos) && dateInfos.length === 0) {
+          if (!Array.isArray(dateInfos) || dateInfos.length === 0) {
             queryConditionEmpty = true;
           }
         }
@@ -122,6 +122,7 @@ export async function scrapeEmperor(keywords) {
             date,
             time,
             format,
+            hall: sched.hallName || '',
             url: targetUrl,
           });
         }

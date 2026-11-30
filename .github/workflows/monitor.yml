@@ -2,9 +2,9 @@ name: 澳門戲院開賣監控（少女與戰車）
 
 on:
   schedule:
-    # 雙重錯開排程（避開整點全球尖峰壅塞，每約 2～3 分鐘啟動一次＋單次內循環約 40 秒掃一次）
-    - cron: '*/5 * * * *'
-    - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
+    # 避開整點 :00/:05 全球壅塞時段，採離峰雙排程＋單次長達 10 分鐘連續巡檢消除空窗
+    - cron: '1,6,11,16,21,26,31,36,41,46,51,56 * * * *'
+    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
   workflow_dispatch:
     inputs:
       test_bark:
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
 
     steps:
       - name: 簽出程式碼 (main)
@@ -63,8 +63,8 @@ jobs:
           BARK_URL: ${{ secrets.BARK_URL }}
           TEST_BARK: ${{ inputs.test_bark == true && 'true' || 'false' }}
           STATE_FILE: state.json
-          # 排程觸發時，單次任務內每隔 40 秒連續巡檢共約 130 秒；手動觸發時單次快速完成
-          SCAN_DURATION_SECONDS: ${{ github.event_name == 'schedule' && '130' || '0' }}
+          # 排程觸發時，單次任務內每隔 40 秒連續巡檢共 10 分鐘 (600 秒)，大幅降低排程延遲空窗；手動觸發時單次快速完成
+          SCAN_DURATION_SECONDS: ${{ github.event_name == 'schedule' && '600' || '0' }}
           SCAN_INTERVAL_SECONDS: '40'
           # HKMovie6 會封鎖 GitHub 雲端機房 IP (HTTP 403)，雲端改由其餘 8 個來源（含 6 大戲院官網）監控
           DISABLE_SOURCES: 'hkmovie6'

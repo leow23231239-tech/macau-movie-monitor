@@ -83,6 +83,7 @@ export async function scrapeHKMovie6(keywords) {
               date,
               time,
               format,
+              hall: show.house || '',
               url: show.url || cinema.url,
             });
           }
