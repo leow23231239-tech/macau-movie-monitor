@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "lastRunAt": "2026-11-30T09:51:27.036Z",
+  "cinemas": {},
+  "sourceHealth": {
+    "galaxy": {
+      "sourceName": "銀河影院官網",
+      "consecutiveFailures": 0,
+      "lastError": null,
+      "lastSuccessAt": "2026-11-30T09:51:27.036Z",
+      "alerted": false
+    },
+    "cgv": {
+      "sourceName": "CGV 澳門官網",
+      "consecutiveFailures": 0,
+      "lastError": null,
+      "lastSuccessAt": "2026-11-30T09:51:27.036Z",
+      "alerted": false
+    },
+    "studiocity": {
+      "sourceName": "新濠影滙官網",
+      "consecutiveFailures": 0,
+      "lastError": null,
+      "lastSuccessAt": "2026-11-30T09:51:27.036Z",
+      "alerted": false
+    },
+    "passion": {
+      "sourceName": "戀愛・電影館官網",
+      "consecutiveFailures": 0,
+      "lastError": null,
+      "lastSuccessAt": "2026-11-30T09:51:27.036Z",
+      "alerted": false
+    },
+    "macaumovie": {
+      "sourceName": "MacauMovie 澳門即映",
+      "consecutiveFailures": 0,
+      "lastError": null,
+      "lastSuccessAt": "2026-11-30T09:51:27.036Z",
+      "alerted": false
+    },
+    "hkmovie6": {
+      "sourceName": "HKMovie6 澳門場次",
+      "consecutiveFailures": 1,
+      "lastError": "HKMovie6 全部澳門戲院抓取失敗 (博納國際影城（金銀島店）: HTTP 403; CGV 影院（星皓廣場）: HTTP 403; 英皇戲院（澳門葡京人）: HTTP 403; 銀河影院（澳門銀河）: HTTP 403)",
+      "lastSuccessAt": null,
+      "alerted": false
+    },
+    "cyberctm": {
+      "sourceName": "CyberCTM 澳門電影",
+      "consecutiveFailures": 0,
+      "lastError": null,
+      "lastSuccessAt": "2026-11-30T09:51:27.036Z",
+      "alerted": false
+    },
+    "emperor": {
+      "sourceName": "英皇戲院官網",
+      "consecutiveFailures": 0,
+      "lastError": null,
+      "lastSuccessAt": "2026-11-30T09:51:27.036Z",
+      "alerted": false
+    },
+    "bona": {
+      "sourceName": "博納影城官網",
+      "consecutiveFailures": 0,
+      "lastError": null,
+      "lastSuccessAt": "2026-11-30T09:51:27.036Z",
+      "alerted": false
+    }
+  }
+}
