@@ -1,0 +1,27 @@
+{
+  "keywords": [
+    "少女與戰車",
+    "少女与战车",
+    "Girls und Panzer",
+    "Girls & Panzer",
+    "ガールズ＆パンツァー",
+    "ガールズ&パンツァー"
+  ],
+  "consecutiveErrorAlertThreshold": 6,
+  "bark": {
+    "level": "timeSensitive",
+    "group": "GirlsUndPanzer",
+    "isArchive": 1
+  },
+  "sources": {
+    "emperor": true,
+    "galaxy": true,
+    "cgv": true,
+    "bona": true,
+    "studiocity": true,
+    "passion": true,
+    "macaumovie": true,
+    "hkmovie6": true,
+    "cyberctm": true
+  }
+}

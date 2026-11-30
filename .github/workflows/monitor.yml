@@ -1,0 +1,92 @@
+name: 澳門戲院開賣監控（少女與戰車）
+
+on:
+  schedule:
+    # 雙重錯開排程（避開整點全球尖峰壅塞，每約 2～3 分鐘啟動一次＋單次內循環約 40 秒掃一次）
+    - cron: '*/5 * * * *'
+    - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
+  workflow_dispatch:
+    inputs:
+      test_bark:
+        description: '發送一則測試通知到 iPhone Bark（不進行爬蟲）'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: macau-cinema-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: 簽出程式碼 (main)
+        uses: actions/checkout@v4
+
+      - name: 設定 Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: 安裝相依套件
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci
+
+      - name: 確認無頭瀏覽器可用
+        run: |
+          if [ ! -x /usr/bin/google-chrome ] && [ ! -x /usr/bin/chromium ]; then
+            npx playwright install chromium
+          fi
+
+      - name: 從獨立 state 分支載入歷史狀態
+        if: ${{ inputs.test_bark != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin state >/dev/null 2>&1; then
+            git fetch origin state:refs/remotes/origin/state
+            git show origin/state:state.json > state.json 2>/dev/null || echo '{}' > state.json
+          else
+            echo '{}' > state.json
+          fi
+
+      - name: 執行高密度監控掃描與 Bark 推播
+        env:
+          BARK_URL: ${{ secrets.BARK_URL }}
+          TEST_BARK: ${{ inputs.test_bark == true && 'true' || 'false' }}
+          STATE_FILE: state.json
+          # 排程觸發時，單次任務內每隔 40 秒連續巡檢共約 130 秒；手動觸發時單次快速完成
+          SCAN_DURATION_SECONDS: ${{ github.event_name == 'schedule' && '130' || '0' }}
+          SCAN_INTERVAL_SECONDS: '40'
+        run: node src/index.mjs
+
+      - name: 保存最新狀態至獨立 state 分支
+        if: ${{ inputs.test_bark != true && always() }}
+        run: |
+          if [ ! -f state.json ]; then
+            exit 0
+          fi
+          cp state.json /tmp/latest-state.json
+          git fetch origin state:refs/remotes/origin/state >/dev/null 2>&1 || true
+          if git show-ref --verify --quiet refs/remotes/origin/state; then
+            git checkout -B state origin/state
+          else
+            git checkout --orphan state
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          cp /tmp/latest-state.json state.json
+          git add state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update monitor state [skip ci]"
+            git push origin state
+          else
+            echo "狀態無變更，略過提交"
+          fi

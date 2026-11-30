@@ -1,0 +1,125 @@
+import { isTargetMovie } from '../matcher.mjs';
+
+const BASE_URL = 'https://cgv.com.mo';
+const HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+  'Accept-Language': 'zh-HK,zh-TW;q=0.9,en;q=0.8',
+};
+
+function extractNextFPushText(html) {
+  const chunks = [...html.matchAll(/self\.__next_f\.push\(\[1,"([\s\S]*?)"\]\)/g)].map((m) => m[1]);
+  if (chunks.length === 0) {
+    throw new Error('CGV 頁面未包含 Next.js 資料負載');
+  }
+  return chunks.join('').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+}
+
+function extractBalancedJsonArray(text, keyName) {
+  const needle = `"${keyName}":[`;
+  const idx = text.indexOf(needle);
+  if (idx === -1) return null;
+  const start = idx + needle.length - 1;
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (escape) {
+      escape = false;
+      continue;
+    }
+    if (ch === '\\') {
+      escape = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (inString) continue;
+    if (ch === '[') depth += 1;
+    else if (ch === ']') {
+      depth -= 1;
+      if (depth === 0) {
+        return JSON.parse(text.slice(start, i + 1));
+      }
+    }
+  }
+  return null;
+}
+
+function formatMacauDateTime(isoString) {
+  const dt = new Date(isoString);
+  if (Number.isNaN(dt.getTime())) return { date: '', time: '' };
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Macau',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(dt);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return {
+    date: `${map.year}-${map.month}-${map.day}`,
+    time: `${map.hour}:${map.minute}`,
+  };
+}
+
+export async function scrapeCGV(keywords) {
+  const res = await fetch(`${BASE_URL}/zh`, { headers: HEADERS, signal: AbortSignal.timeout(15000) });
+  if (!res.ok) {
+    throw new Error(`CGV 首頁 HTTP ${res.status}`);
+  }
+  const html = await res.text();
+  const payloadText = extractNextFPushText(html);
+  const ticketing = extractBalancedJsonArray(payloadText, 'ticketing');
+  if (!Array.isArray(ticketing)) {
+    throw new Error('CGV 首頁無法解析 ticketing 電影列表');
+  }
+
+  const matched = ticketing.filter((m) => {
+    let zhName = '';
+    let enName = '';
+    try {
+      const langObj = typeof m.name_lang === 'string' ? JSON.parse(m.name_lang) : m.name_lang;
+      zhName = langObj?.zh_hk || '';
+      enName = langObj?.en || '';
+    } catch {}
+    return isTargetMovie([m.name, m.title, zhName, enName], keywords);
+  });
+
+  const screenings = [];
+  for (const movie of matched) {
+    const movieUrl = `${BASE_URL}/zh/movies/${movie.id}`;
+    const detailRes = await fetch(movieUrl, { headers: HEADERS, signal: AbortSignal.timeout(15000) });
+    if (!detailRes.ok) {
+      throw new Error(`CGV 電影詳情頁 (${movie.id}) HTTP ${detailRes.status}`);
+    }
+    const detailPayload = extractNextFPushText(await detailRes.text());
+    const shows = extractBalancedJsonArray(detailPayload, 'shows') || [];
+
+    for (const show of shows) {
+      if (!show.published || show.hold) continue;
+      if (typeof show.avaliable === 'number' && show.avaliable <= 0) continue;
+      const { date, time } = formatMacauDateTime(show.time || show.date);
+      if (!date || !time) continue;
+      const attrFormat = show.movie?.attr1?.name || (Array.isArray(movie.tags) ? movie.tags.find((t) => /4DX|2D|3D|IMAX|SphereX/i.test(t)) : '') || '2D';
+      const dialect = show.movie?.dialect || '';
+      const format = dialect ? `${attrFormat} ${dialect}`.trim() : attrFormat;
+
+      screenings.push({
+        cinema: 'CGV 影院（星皓廣場）',
+        title: movie.title || movie.name,
+        date,
+        time,
+        format,
+        url: movieUrl,
+      });
+    }
+  }
+
+  return screenings;
+}

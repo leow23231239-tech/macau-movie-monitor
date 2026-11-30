@@ -1,0 +1,14 @@
+{
+  "name": "macau-cinema-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "監控澳門各電影院網站與綜合票務平台，《少女與戰車》開賣或加開新場次時透過 Bark 推播至 iPhone",
+  "scripts": {
+    "scan": "node src/index.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.1"
+  }
+}
