@@ -2,24 +2,18 @@ name: 澳門戲院開賣監控（少女與戰車）
 
 on:
   schedule:
-    # 備援排程：若雲端接力意外中斷，每半小時嘗試喚醒一次（主力由下方自動接力每 5 分鐘準時銜接）
-    - cron: '12,42 * * * *'
+    # 避開整點尖峰，每 15 分鐘單次快速掃描（標準合法排程，避免高頻接力觸發 GitHub 濫用風控）
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       test_bark:
-        description: '發送一則測試通知到 iPhone Bark（不進行爬蟲、不接力）'
-        required: false
-        default: false
-        type: boolean
-      single_run:
-        description: '只跑單次快速掃描即結束（不啟動 5 分鐘接力循環）'
+        description: '發送一則測試通知到 iPhone Bark（不進行爬蟲）'
         required: false
         default: false
         type: boolean
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: macau-cinema-monitor
@@ -28,7 +22,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
 
     steps:
       - name: 簽出程式碼 (main)
@@ -63,14 +57,12 @@ jobs:
             echo '{}' > state.json
           fi
 
-      - name: 執行高密度監控掃描與 Bark 推播
+      - name: 執行監控掃描與 Bark 推播
         env:
           BARK_URL: ${{ secrets.BARK_URL }}
           TEST_BARK: ${{ inputs.test_bark == true && 'true' || 'false' }}
           STATE_FILE: state.json
-          # 正常監控每輪運行 5 分鐘 (300 秒)，每 40 秒掃一次；單次/測試模式快速完成
-          SCAN_DURATION_SECONDS: ${{ (inputs.test_bark == true || inputs.single_run == true) && '0' || '300' }}
-          SCAN_INTERVAL_SECONDS: '40'
+          SCAN_DURATION_SECONDS: '0'
           # HKMovie6 會封鎖 GitHub 雲端機房 IP (HTTP 403)，雲端改由其餘 8 個來源（含 6 大戲院官網）監控
           DISABLE_SOURCES: 'hkmovie6'
         run: node src/index.mjs
@@ -96,25 +88,4 @@ jobs:
             git push origin state
           else
             echo "狀態無變更，略過提交"
-          fi
-
-      - name: 自動接力啟動下一輪 5 分鐘雲端監控
-        if: ${{ inputs.test_bark != true && inputs.single_run != true && always() }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TODAY_UTC=$(date -u +%Y-%m-%d)
-          if [[ "$TODAY_UTC" > "2026-12-12" ]]; then
-            echo "已超過自動接力截止日 ($TODAY_UTC > 2026-12-12)，停止接力。"
-            exit 0
-          fi
-          QUEUED_COUNT=$(gh run list -R "${{ github.repository }}" -w monitor.yml --status queued --json databaseId --jq 'length' 2>/dev/null || echo "0")
-          if [ "${QUEUED_COUNT:-0}" -gt 0 ]; then
-            echo "已有 $QUEUED_COUNT 個排隊任務，略過重複接力。"
-            exit 0
-          fi
-          if gh workflow run monitor.yml -R "${{ github.repository }}" --ref main; then
-            echo "已成功接力預約下一輪 5 分鐘監控任務！"
-          else
-            echo "未能觸發下一輪（可能已在 GitHub 停用此 Workflow）。"
           fi
