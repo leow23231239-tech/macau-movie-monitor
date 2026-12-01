@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { canonicalizeCinema, canonicalizeMovieTitle, isTargetMovie, normalizeText } from '../src/matcher.mjs';
 import { createEmptyState, processScanResults } from '../src/state.mjs';
 import { buildBarkPayload, normalizeBarkEndpoint } from '../src/bark.mjs';
+import { extractCGVScreeningsForMovie } from '../src/scrapers/cgv.mjs';
 
 test('matcher handles Traditional, Simplified, English, and punctuation variants', () => {
   const keywords = ['少女與戰車', '少女与战车', 'Girls und Panzer', 'Girls & Panzer'];
@@ -134,4 +135,51 @@ test('bark URL normalization and payload generation', () => {
     canonicalizeMovieTitle('少女與戰車 最終章 第5話 特典場'),
     canonicalizeMovieTitle('少女與戰車 最終章 第5話'),
   );
+});
+
+test('cgv extractor ignores shows belonging to unrelated movies', () => {
+  const shows = [
+    {
+      id: 106200,
+      published: true,
+      hold: false,
+      time: '2026-12-01T11:30:00.000Z',
+      avaliable: 100,
+      house: { id: 58 },
+      movie: { id: 1095, dialect: '粵語', attr1: null, parent: null },
+    },
+    {
+      id: 106201,
+      published: true,
+      hold: false,
+      time: '2026-12-03T10:30:00.000Z',
+      avaliable: 50,
+      house: { id: 55 },
+      movie: { id: 1199, dialect: '日語', attr1: { name: '4DX' }, parent: null },
+    },
+  ];
+  const houses = [
+    { id: 55, name: '4DX' },
+    { id: 58, name: '4院' },
+  ];
+
+  // 尚未開賣的 1198 不應混入 1095 或 1199 的場次
+  const upcomingOnly = extractCGVScreeningsForMovie(
+    { id: 1198, title: '少女與戰車 最終章 ～第5話～', tags: ['Type I'] },
+    shows,
+    houses,
+  );
+  assert.equal(upcomingOnly.length, 0);
+
+  // 已開賣的 1199 只能保留 1199 自己的 4DX 場次
+  const onSale4dx = extractCGVScreeningsForMovie(
+    { id: 1199, title: '4DX - 少女與戰車 最終章 ～第5話～', tags: ['4DX', 'Type I'] },
+    shows,
+    houses,
+  );
+  assert.equal(onSale4dx.length, 1);
+  assert.equal(onSale4dx[0].date, '2026-12-03');
+  assert.equal(onSale4dx[0].time, '18:30');
+  assert.equal(onSale4dx[0].format, '4DX 日語');
+  assert.equal(onSale4dx[0].hall, '4DX');
 });

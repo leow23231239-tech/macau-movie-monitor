@@ -7,11 +7,19 @@ const HEADERS = {
 };
 
 function extractNextFPushText(html) {
-  const chunks = [...html.matchAll(/self\.__next_f\.push\(\[1,"([\s\S]*?)"\]\)/g)].map((m) => m[1]);
-  if (chunks.length === 0) {
+  const matches = [...html.matchAll(/self\.__next_f\.push\(\[\d+,"((?:\\.|[^"\\])*)"\]\)/g)];
+  if (matches.length === 0) {
     throw new Error('CGV 頁面未包含 Next.js 資料負載');
   }
-  return chunks.join('').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+  return matches
+    .map((m) => {
+      try {
+        return JSON.parse(`"${m[1]}"`);
+      } catch {
+        return m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+      }
+    })
+    .join('');
 }
 
 function extractBalancedJsonArray(text, keyName) {
@@ -68,6 +76,41 @@ function formatMacauDateTime(isoString) {
   };
 }
 
+export function extractCGVScreeningsForMovie(movie, shows = [], houses = [], movieUrl = `${BASE_URL}/zh/movies/${movie.id}`) {
+  const houseMap = new Map(houses.map((h) => [h.id, h.name]));
+  const targetMovieId = Number(movie.id);
+  const screenings = [];
+
+  for (const show of shows) {
+    const showMovieId = Number(show.movie?.id ?? show.movieId);
+    const showParentId = Number(show.movie?.parent?.id);
+    if (showMovieId !== targetMovieId && showParentId !== targetMovieId) continue;
+    if (!show.published || show.hold) continue;
+    if (typeof show.avaliable === 'number' && show.avaliable <= 0) continue;
+
+    const { date, time } = formatMacauDateTime(show.time || show.date);
+    if (!date || !time) continue;
+
+    const attrName = typeof show.movie?.attr1 === 'object' ? show.movie?.attr1?.name : '';
+    const attrFormat = attrName || (Array.isArray(movie.tags) ? movie.tags.find((t) => /4DX|2D|3D|IMAX|SphereX/i.test(t)) : '') || '2D';
+    const dialect = show.movie?.dialect || '';
+    const format = dialect ? `${attrFormat} ${dialect}`.trim() : attrFormat;
+    const hall = houseMap.get(show.house?.id) || '';
+
+    screenings.push({
+      cinema: 'CGV 影院（星皓廣場）',
+      title: movie.title || movie.name,
+      date,
+      time,
+      format,
+      hall,
+      url: movieUrl,
+    });
+  }
+
+  return screenings;
+}
+
 export async function scrapeCGV(keywords) {
   const res = await fetch(`${BASE_URL}/zh`, { headers: HEADERS, signal: AbortSignal.timeout(15000) });
   if (!res.ok) {
@@ -78,6 +121,8 @@ export async function scrapeCGV(keywords) {
   const ticketing = extractBalancedJsonArray(payloadText, 'ticketing') || [];
   const upcoming = extractBalancedJsonArray(payloadText, 'upcoming') || [];
   const movies = extractBalancedJsonArray(payloadText, 'movies') || [];
+  const homeShows = extractBalancedJsonArray(payloadText, 'shows') || [];
+  const homeHouses = extractBalancedJsonArray(payloadText, 'houses') || [];
   const allMoviesMap = new Map();
   for (const m of [...ticketing, ...upcoming, ...movies]) {
     if (m && m.id && !allMoviesMap.has(m.id)) {
@@ -107,30 +152,12 @@ export async function scrapeCGV(keywords) {
       throw new Error(`CGV 電影詳情頁 (${movie.id}) HTTP ${detailRes.status}`);
     }
     const detailPayload = extractNextFPushText(await detailRes.text());
-    const shows = extractBalancedJsonArray(detailPayload, 'shows') || [];
-    const houses = extractBalancedJsonArray(detailPayload, 'houses') || [];
-    const houseMap = new Map(houses.map((h) => [h.id, h.name]));
+    const detailShows = extractBalancedJsonArray(detailPayload, 'shows');
+    const detailHouses = extractBalancedJsonArray(detailPayload, 'houses');
+    const shows = detailShows?.length ? detailShows : homeShows;
+    const houses = detailHouses?.length ? detailHouses : homeHouses;
 
-    for (const show of shows) {
-      if (!show.published || show.hold) continue;
-      if (typeof show.avaliable === 'number' && show.avaliable <= 0) continue;
-      const { date, time } = formatMacauDateTime(show.time || show.date);
-      if (!date || !time) continue;
-      const attrFormat = show.movie?.attr1?.name || (Array.isArray(movie.tags) ? movie.tags.find((t) => /4DX|2D|3D|IMAX|SphereX/i.test(t)) : '') || '2D';
-      const dialect = show.movie?.dialect || '';
-      const format = dialect ? `${attrFormat} ${dialect}`.trim() : attrFormat;
-      const hall = houseMap.get(show.house?.id) || '';
-
-      screenings.push({
-        cinema: 'CGV 影院（星皓廣場）',
-        title: movie.title || movie.name,
-        date,
-        time,
-        format,
-        hall,
-        url: movieUrl,
-      });
-    }
+    screenings.push(...extractCGVScreeningsForMovie(movie, shows, houses, movieUrl));
   }
 
   return screenings;
