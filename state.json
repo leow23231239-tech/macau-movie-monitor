@@ -1,41 +1,41 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-01T09:05:50.248Z",
+  "lastRunAt": "2026-12-01T09:10:59.825Z",
   "cinemas": {},
   "sourceHealth": {
     "galaxy": {
       "sourceName": "銀河影院官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-01T09:05:50.248Z",
+      "lastSuccessAt": "2026-12-01T09:10:59.824Z",
       "alerted": false
     },
     "cgv": {
       "sourceName": "CGV 澳門官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-01T09:05:50.248Z",
+      "lastSuccessAt": "2026-12-01T09:10:59.824Z",
       "alerted": false
     },
     "studiocity": {
       "sourceName": "新濠影滙官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-01T09:05:50.248Z",
+      "lastSuccessAt": "2026-12-01T09:10:59.824Z",
       "alerted": false
     },
     "passion": {
       "sourceName": "戀愛・電影館官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-01T09:05:50.248Z",
+      "lastSuccessAt": "2026-12-01T09:10:59.824Z",
       "alerted": false
     },
     "macaumovie": {
       "sourceName": "MacauMovie 澳門即映",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-01T09:05:50.248Z",
+      "lastSuccessAt": "2026-12-01T09:10:59.824Z",
       "alerted": false
     },
     "hkmovie6": {
@@ -49,21 +49,21 @@
       "sourceName": "CyberCTM 澳門電影",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-01T09:05:50.248Z",
+      "lastSuccessAt": "2026-12-01T09:10:59.824Z",
       "alerted": false
     },
     "emperor": {
       "sourceName": "英皇戲院官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-01T09:05:50.248Z",
+      "lastSuccessAt": "2026-12-01T09:10:59.824Z",
       "alerted": false
     },
     "bona": {
       "sourceName": "博納影城官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-01T09:05:50.248Z",
+      "lastSuccessAt": "2026-12-01T09:10:59.824Z",
       "alerted": false
     }
   }
