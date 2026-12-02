@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-02T10:46:00.230Z",
+  "lastRunAt": "2026-12-02T10:51:03.673Z",
   "cinemas": {
     "emperor_lisboeta::少女與戰車 最終章 第5話": {
       "cinemaId": "emperor_lisboeta",
@@ -8,10 +8,11 @@
       "title": "少女與戰車 最終章～第5話～",
       "url": "https://www.emperorcinemas.com/showtimes?wapid=ECML_WEB_PROD_S_MPS&filmUniqueId=820814f89933",
       "firstSeenAt": "2026-12-01T09:55:43.768Z",
-      "lastSeenAt": "2026-12-02T10:46:00.228Z",
+      "lastSeenAt": "2026-12-02T10:51:02.895Z",
       "datesSeen": [
         "2026-12-03",
-        "2026-12-04"
+        "2026-12-04",
+        "2026-12-05"
       ],
       "formatsSeen": [
         "2D",
@@ -57,6 +58,26 @@
           "url": "https://www.emperorcinemas.com/showtimes?wapid=ECML_WEB_PROD_S_MPS&filmUniqueId=820814f89933",
           "source": "英皇戲院官網",
           "discoveredAt": "2026-12-01T12:40:50.092Z"
+        },
+        "2026-12-05|15:55|2D": {
+          "date": "2026-12-05",
+          "time": "15:55",
+          "format": "2D 日語",
+          "canonicalFormat": "2D",
+          "hall": "House 5",
+          "url": "https://www.emperorcinemas.com/showtimes?wapid=ECML_WEB_PROD_S_MPS&filmUniqueId=820814f89933",
+          "source": "英皇戲院官網",
+          "discoveredAt": "2026-12-02T10:51:02.895Z"
+        },
+        "2026-12-05|19:40|MX4D": {
+          "date": "2026-12-05",
+          "time": "19:40",
+          "format": "MX4D 日語",
+          "canonicalFormat": "MX4D",
+          "hall": "House 1/MX4D*",
+          "url": "https://www.emperorcinemas.com/showtimes?wapid=ECML_WEB_PROD_S_MPS&filmUniqueId=820814f89933",
+          "source": "英皇戲院官網",
+          "discoveredAt": "2026-12-02T10:51:02.895Z"
         }
       }
     },
@@ -66,7 +87,7 @@
       "title": " 4DX - 少女與戰車 最終章 ～第5話～",
       "url": "https://cgv.com.mo/zh/movies/1199",
       "firstSeenAt": "2026-12-01T13:50:50.014Z",
-      "lastSeenAt": "2026-12-02T10:46:00.228Z",
+      "lastSeenAt": "2026-12-02T10:51:02.895Z",
       "datesSeen": [
         "2026-12-03",
         "2026-12-04"
@@ -124,35 +145,35 @@
       "sourceName": "銀河影院官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-02T10:46:00.228Z",
+      "lastSuccessAt": "2026-12-02T10:51:02.895Z",
       "alerted": false
     },
     "cgv": {
       "sourceName": "CGV 澳門官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-02T10:46:00.228Z",
+      "lastSuccessAt": "2026-12-02T10:51:02.895Z",
       "alerted": false
     },
     "studiocity": {
       "sourceName": "新濠影滙官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-02T10:46:00.228Z",
+      "lastSuccessAt": "2026-12-02T10:51:02.895Z",
       "alerted": false
     },
     "passion": {
       "sourceName": "戀愛・電影館官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-02T10:46:00.228Z",
+      "lastSuccessAt": "2026-12-02T10:51:02.895Z",
       "alerted": false
     },
     "macaumovie": {
       "sourceName": "MacauMovie 澳門即映",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-02T10:46:00.228Z",
+      "lastSuccessAt": "2026-12-02T10:51:02.895Z",
       "alerted": false
     },
     "hkmovie6": {
@@ -166,21 +187,21 @@
       "sourceName": "CyberCTM 澳門電影",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-02T10:46:00.228Z",
+      "lastSuccessAt": "2026-12-02T10:51:02.895Z",
       "alerted": false
     },
     "emperor": {
       "sourceName": "英皇戲院官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-02T10:46:00.228Z",
+      "lastSuccessAt": "2026-12-02T10:51:02.895Z",
       "alerted": false
     },
     "bona": {
       "sourceName": "博納影城官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-02T10:46:00.228Z",
+      "lastSuccessAt": "2026-12-02T10:51:02.895Z",
       "alerted": false
     }
   }
