@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-07T10:56:20.985Z",
+  "lastRunAt": "2026-12-07T11:01:25.747Z",
   "cinemas": {
     "emperor_lisboeta::少女與戰車 最終章 第5話": {
       "cinemaId": "emperor_lisboeta",
@@ -8,7 +8,7 @@
       "title": "少女與戰車 最終章～第5話～",
       "url": "https://www.emperorcinemas.com/showtimes?wapid=ECML_WEB_PROD_S_MPS&filmUniqueId=820814f89933",
       "firstSeenAt": "2026-12-01T09:55:43.768Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z",
+      "lastSeenAt": "2026-12-07T11:01:24.831Z",
       "datesSeen": [
         "2026-12-03",
         "2026-12-04",
@@ -171,7 +171,7 @@
       "title": " 4DX - 少女與戰車 最終章 ～第5話～",
       "url": "https://cgv.com.mo/zh/movies/1199",
       "firstSeenAt": "2026-12-01T13:50:50.014Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z",
+      "lastSeenAt": "2026-12-07T11:01:24.831Z",
       "datesSeen": [
         "2026-12-03",
         "2026-12-04",
@@ -179,7 +179,9 @@
         "2026-12-06",
         "2026-12-07",
         "2026-12-08",
-        "2026-12-09"
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11"
       ],
       "formatsSeen": [
         "4DX",
@@ -325,6 +327,50 @@
           "url": "https://cgv.com.mo/zh/movies/1198",
           "source": "CGV 澳門官網",
           "discoveredAt": "2026-12-04T09:20:52.165Z"
+        },
+        "2026-12-10|14:30|4DX": {
+          "date": "2026-12-10",
+          "time": "14:30",
+          "format": "4DX 日語",
+          "canonicalFormat": "4DX",
+          "hall": "4DX",
+          "bonus": "",
+          "url": "https://cgv.com.mo/zh/movies/1199",
+          "source": "CGV 澳門官網",
+          "discoveredAt": "2026-12-07T11:01:24.831Z"
+        },
+        "2026-12-11|14:30|4DX": {
+          "date": "2026-12-11",
+          "time": "14:30",
+          "format": "4DX 日語",
+          "canonicalFormat": "4DX",
+          "hall": "4DX",
+          "bonus": "",
+          "url": "https://cgv.com.mo/zh/movies/1199",
+          "source": "CGV 澳門官網",
+          "discoveredAt": "2026-12-07T11:01:24.831Z"
+        },
+        "2026-12-10|17:40|2D": {
+          "date": "2026-12-10",
+          "time": "17:40",
+          "format": "2D 日語",
+          "canonicalFormat": "2D",
+          "hall": "4院",
+          "bonus": "",
+          "url": "https://cgv.com.mo/zh/movies/1198",
+          "source": "CGV 澳門官網",
+          "discoveredAt": "2026-12-07T11:01:24.831Z"
+        },
+        "2026-12-11|18:20|2D": {
+          "date": "2026-12-11",
+          "time": "18:20",
+          "format": "2D 日語",
+          "canonicalFormat": "2D",
+          "hall": "4院",
+          "bonus": "",
+          "url": "https://cgv.com.mo/zh/movies/1198",
+          "source": "CGV 澳門官網",
+          "discoveredAt": "2026-12-07T11:01:24.831Z"
         }
       }
     },
@@ -334,7 +380,7 @@
       "title": "青春豬頭少年不會夢到親愛好朋友",
       "url": "https://cinematicketing.galaxymacau.com/showtimes?wapid=GALAXY_WEB_PROD_S_MPS&cinemaId=53001&filmUniqueId=f4ed37559670&filmId=f4ed37559670JP1&lang=zh_TW",
       "firstSeenAt": "2026-12-07T01:47:04.742Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z",
+      "lastSeenAt": "2026-12-07T11:01:24.831Z",
       "datesSeen": [
         "2026-12-07",
         "2026-12-08",
@@ -396,7 +442,7 @@
       "title": "青春豬頭少年不會夢到親愛好朋友",
       "url": "https://movie.studiocity-macau.com/seat?wapid=SC_WEB_PROD_S_MPS&scheduleId=617951&cinemaId=590001&lang=zh_TW",
       "firstSeenAt": "2026-12-07T01:47:04.742Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z",
+      "lastSeenAt": "2026-12-07T11:01:24.831Z",
       "datesSeen": [
         "2026-12-09",
         "2026-12-08",
@@ -459,7 +505,7 @@
       "title": "青春豬頭少年不會夢到親愛好朋友",
       "url": "https://www.emperorcinemas.com/showtimes?wapid=ECML_WEB_PROD_S_MPS&filmUniqueId=1fd129ca3644",
       "firstSeenAt": "2026-12-07T01:47:04.742Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z",
+      "lastSeenAt": "2026-12-07T11:01:24.831Z",
       "datesSeen": [
         "2026-12-07",
         "2026-12-08",
@@ -510,7 +556,7 @@
       "title": "青春豬頭少年不會夢到親愛好朋友",
       "url": "https://h5.bnambyh.com/showtimes?wapid=BONA_H5_PROD_S_MPS&cinemaId=51001&filmUniqueId=9c1ff7a68b05&filmId=9c1ff7a68b05JP1",
       "firstSeenAt": "2026-12-07T01:47:04.742Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z",
+      "lastSeenAt": "2026-12-07T11:01:24.831Z",
       "datesSeen": [
         "2026-12-07",
         "2026-12-08",
@@ -594,7 +640,7 @@
       "title": "青春豬頭少年不會夢到親愛好朋友 - 麻衣應援場",
       "url": "https://movie.studiocity-macau.com/seat?wapid=SC_WEB_PROD_S_MPS&scheduleId=620870&cinemaId=590001&lang=zh_TW",
       "firstSeenAt": "2026-12-07T04:06:01.628Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z",
+      "lastSeenAt": "2026-12-07T11:01:24.831Z",
       "datesSeen": [
         "2026-12-13"
       ],
@@ -627,7 +673,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40513",
       "firstSeenAt": "2026-12-07T01:47:04.741Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z"
+      "lastSeenAt": "2026-12-07T11:01:24.831Z"
     },
     "acgevent:40555": {
       "id": "acgevent:40555",
@@ -639,7 +685,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40555",
       "firstSeenAt": "2026-12-07T01:47:04.741Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z"
+      "lastSeenAt": "2026-12-07T11:01:24.831Z"
     },
     "acgevent:40557": {
       "id": "acgevent:40557",
@@ -651,7 +697,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40557",
       "firstSeenAt": "2026-12-07T01:47:04.741Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z"
+      "lastSeenAt": "2026-12-07T11:01:24.831Z"
     },
     "acgevent:40561": {
       "id": "acgevent:40561",
@@ -663,7 +709,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40561",
       "firstSeenAt": "2026-12-07T01:47:04.741Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z"
+      "lastSeenAt": "2026-12-07T11:01:24.831Z"
     },
     "acgevent:40572": {
       "id": "acgevent:40572",
@@ -675,7 +721,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40572",
       "firstSeenAt": "2026-12-07T01:47:04.741Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z"
+      "lastSeenAt": "2026-12-07T11:01:24.831Z"
     },
     "acgevent:40583": {
       "id": "acgevent:40583",
@@ -687,7 +733,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40583",
       "firstSeenAt": "2026-12-07T01:47:04.741Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z"
+      "lastSeenAt": "2026-12-07T11:01:24.831Z"
     },
     "acgevent:41785": {
       "id": "acgevent:41785",
@@ -699,7 +745,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/41785",
       "firstSeenAt": "2026-12-07T08:07:13.068Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z"
+      "lastSeenAt": "2026-12-07T11:01:24.831Z"
     },
     "acgevent:40504": {
       "id": "acgevent:40504",
@@ -711,7 +757,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40504",
       "firstSeenAt": "2026-12-07T08:07:13.068Z",
-      "lastSeenAt": "2026-12-07T10:56:20.983Z"
+      "lastSeenAt": "2026-12-07T11:01:24.831Z"
     }
   },
   "sourceHealth": {
@@ -719,35 +765,35 @@
       "sourceName": "銀河影院官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-07T10:56:20.983Z",
+      "lastSuccessAt": "2026-12-07T11:01:24.831Z",
       "alerted": false
     },
     "cgv": {
       "sourceName": "CGV 澳門官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-07T10:56:20.983Z",
+      "lastSuccessAt": "2026-12-07T11:01:24.831Z",
       "alerted": false
     },
     "studiocity": {
       "sourceName": "新濠影滙官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-07T10:56:20.983Z",
+      "lastSuccessAt": "2026-12-07T11:01:24.831Z",
       "alerted": false
     },
     "passion": {
       "sourceName": "戀愛・電影館官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-07T10:56:20.983Z",
+      "lastSuccessAt": "2026-12-07T11:01:24.831Z",
       "alerted": false
     },
     "macaumovie": {
       "sourceName": "MacauMovie 澳門即映",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-07T10:56:20.983Z",
+      "lastSuccessAt": "2026-12-07T11:01:24.831Z",
       "alerted": false
     },
     "hkmovie6": {
@@ -761,21 +807,21 @@
       "sourceName": "CyberCTM 澳門電影",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-07T10:56:20.983Z",
+      "lastSuccessAt": "2026-12-07T11:01:24.831Z",
       "alerted": false
     },
     "emperor": {
       "sourceName": "英皇戲院官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-07T10:56:20.983Z",
+      "lastSuccessAt": "2026-12-07T11:01:24.831Z",
       "alerted": false
     },
     "bona": {
       "sourceName": "博納影城官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-07T10:56:20.983Z",
+      "lastSuccessAt": "2026-12-07T11:01:24.831Z",
       "alerted": false
     }
   }
