@@ -1,5 +1,11 @@
 {
   "keywords": [
+    "少女與戰車",
+    "少女与战车",
+    "Girls und Panzer",
+    "Girls & Panzer",
+    "ガールズ＆パンツァー",
+    "ガールズ&パンツァー",
     "青春豬頭少年",
     "青春猪头少年",
     "青春期笨蛋",
@@ -20,6 +26,21 @@
     "カードキャプターさくら"
   ],
   "movieTopics": [
+    {
+      "id": "girls_und_panzer",
+      "name": "少女與戰車",
+      "keywords": [
+        "少女與戰車",
+        "少女与战车",
+        "Girls und Panzer",
+        "Girls & Panzer",
+        "ガールズ＆パンツァー",
+        "ガールズ&パンツァー"
+      ],
+      "webQueries": [
+        "少女與戰車"
+      ]
+    },
     {
       "id": "seishun_buta",
       "name": "青春豬頭少年",

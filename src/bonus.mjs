@@ -72,7 +72,7 @@ export function extractBonusSummaryFromText(plainText, maxLen = 110) {
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const giftHit = sentences.find((s) => /(?:即送|可獲贈|獲贈|附送|贈送|特典[：:「【]|限量特典|入場特典)/.test(s));
+  const giftHit = sentences.find((s) => /(?:即送|可獲贈|獲贈|可獲|附送|贈送|派發|特典[：:「【]|限量特典|入場特典)/.test(s));
   const target = giftHit || sentences.find((s) => TITLE_BONUS_RE.test(s)) || clean;
   if (target.length <= maxLen) return target;
   return `${target.slice(0, maxLen - 1)}…`;

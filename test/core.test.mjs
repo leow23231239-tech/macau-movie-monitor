@@ -272,4 +272,8 @@ test('bonus web parsers filter irrelevant noise and deduplicate bonus alerts in 
     extractBonusSummaryFromText('公告內容：凡購買12月10日(第一週)場次戲票，即送限量A3海報。'),
     /即送限量A3海報/,
   );
+  assert.match(
+    extractBonusSummaryFromText('公告：凡購買2D、MX4D或4DX正場場次戲票一張，可獲相應場次港版特典海報一張。'),
+    /可獲相應場次港版特典海報一張/,
+  );
 });
