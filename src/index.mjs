@@ -1,23 +1,29 @@
 import { loadConfig } from './config.mjs';
 import { sendBarkNotification } from './bark.mjs';
-import { loadState, processScanResults, saveState } from './state.mjs';
+import { loadState, processBonusResults, processScanResults, saveState } from './state.mjs';
+import { resolveMovieTopic } from './matcher.mjs';
 import { closeBrowser } from './browser.mjs';
 import { SOURCES } from './scrapers/index.mjs';
+import { scrapeBonusWeb } from './scrapers/bonusWeb.mjs';
 
-function formatTicketAlertBody(alert) {
+function formatTicketAlertBody(alert, matchedWebBonuses = []) {
   const byDate = new Map();
   const extraUrls = new Set();
   for (const s of alert.sessions) {
     const key = s.date || '未知日期';
     if (!byDate.has(key)) byDate.set(key, []);
     const hallTag = s.hall ? `｜${s.hall}` : '';
-    byDate.get(key).push(`${s.time} (${s.format}${hallTag})`);
+    const bonusTag = s.bonus ? `【${s.bonus}】` : '';
+    byDate.get(key).push(`${s.time} (${s.format}${hallTag})${bonusTag}`);
     if (s.url && s.url !== alert.url) {
       extraUrls.add(s.url);
     }
   }
 
   const lines = [`片名：${alert.title}`];
+  if (alert.bonuses?.length > 0) {
+    lines.push(`🎁 場次特典：${alert.bonuses.join(' / ')}`);
+  }
   if (!alert.isBrandNewCinema) {
     const tags = [];
     if (alert.hasNewFormat) tags.push(`新版本: ${alert.newFormats.join(', ')}`);
@@ -32,6 +38,12 @@ function formatTicketAlertBody(alert) {
   }
   if (sortedDates.length > 5) {
     lines.push(`...共 ${sortedDates.length} 天場次`);
+  }
+  if (matchedWebBonuses.length > 0) {
+    lines.push('🎀 網路最新特典情報：');
+    for (const b of matchedWebBonuses.slice(0, 2)) {
+      lines.push(`• ${b.summary || b.title}`);
+    }
   }
   if (extraUrls.size > 0) {
     lines.push(`其他場次連結：${[...extraUrls].slice(0, 2).join(' ')}`);
@@ -71,24 +83,46 @@ async function runSingleScan(config, enabledSources, state) {
   const httpSources = enabledSources.filter((s) => httpIds.has(s.id));
   const browserSources = enabledSources.filter((s) => !httpIds.has(s.id));
 
-  const httpResults = await Promise.all(httpSources.map((s) => runSource(s, config.keywords)));
+  const bonusWebPromise = config.bonusWeb?.enabled
+    ? (async () => {
+        const started = Date.now();
+        try {
+          const items = await scrapeBonusWeb(config.movieTopics, { maxAgeDays: config.bonusWeb.maxAgeDays });
+          console.log(`[OK] 網路特典爬蟲: 找到 ${items.length} 則相關情報 (${Date.now() - started}ms)`);
+          return { ok: true, items };
+        } catch (err) {
+          console.error(`[FAIL] 網路特典爬蟲 (${Date.now() - started}ms): ${err.message}`);
+          return { ok: false, items: [] };
+        }
+      })()
+    : Promise.resolve({ ok: true, items: [] });
+
+  const [httpResults, bonusWebRes] = await Promise.all([
+    Promise.all(httpSources.map((s) => runSource(s, config.keywords))),
+    bonusWebPromise,
+  ]);
   const browserResults = [];
   for (const s of browserSources) {
     browserResults.push(await runSource(s, config.keywords));
   }
 
   const allResults = [...httpResults, ...browserResults];
+  const { bonusAlerts, bonusesByTopic } = processBonusResults(state, bonusWebRes.items);
   const { ticketAlerts, errorAlerts } = processScanResults(state, allResults, {
     errorThreshold: config.consecutiveErrorAlertThreshold || 6,
   });
 
+  const barkGroup = config.bark?.group || 'MacauMovieMonitor';
+
   if (ticketAlerts.length > 0) {
     console.log(`\n🚨 偵測到 ${ticketAlerts.length} 則開賣/加開通知！`);
     for (const alert of ticketAlerts) {
-      const title = alert.isBrandNewCinema
-        ? `🎬 開賣通知！${alert.cinemaName}`
-        : `🔥 加開通知！${alert.cinemaName}`;
-      const body = formatTicketAlertBody(alert);
+      const topic = resolveMovieTopic(alert.title, config.movieTopics);
+      const matchedWebBonuses = topic ? bonusesByTopic.get(topic.id) || [] : [];
+      const hasBonus = alert.bonuses?.length > 0 || matchedWebBonuses.length > 0;
+      const titlePrefix = alert.isBrandNewCinema ? '🎬 開賣通知！' : '🔥 加開通知！';
+      const title = `${titlePrefix}${alert.cinemaName}${hasBonus ? '（含特典情報）' : ''}`;
+      const body = formatTicketAlertBody(alert, matchedWebBonuses);
       console.log(`--- ${title} ---\n${body}\nURL: ${alert.url}\n`);
 
       if (config.barkUrl) {
@@ -96,7 +130,7 @@ async function runSingleScan(config, enabledSources, state) {
           title,
           body,
           url: alert.url,
-          group: config.bark?.group || 'GirlsUndPanzer',
+          group: barkGroup,
           level: config.bark?.level || 'timeSensitive',
           isArchive: config.bark?.isArchive ?? 1,
         });
@@ -108,6 +142,32 @@ async function runSingleScan(config, enabledSources, state) {
     console.log('\n目前尚未發現新開賣或加開的目標場次。');
   }
 
+  if (bonusAlerts.length > 0) {
+    console.log(`\n🎁 偵測到 ${bonusAlerts.length} 則最新網路特典情報！`);
+    for (const bonus of bonusAlerts.slice(0, 4)) {
+      const title = `🎁 特典情報！${bonus.topicName || '目標電影'}`;
+      const dateStr = bonus.publishedAt ? String(bonus.publishedAt).slice(0, 10) : '';
+      const bodyLines = [
+        bonus.title,
+        bonus.summary && bonus.summary !== bonus.title ? `特典內容：${bonus.summary}` : '',
+        `來源：${bonus.sourceName}${dateStr ? ` (${dateStr})` : ''}`,
+      ].filter(Boolean);
+      const body = bodyLines.join('\n');
+      console.log(`--- ${title} ---\n${body}\nURL: ${bonus.url}\n`);
+
+      if (config.barkUrl) {
+        await sendBarkNotification(config.barkUrl, {
+          title,
+          body,
+          url: bonus.url,
+          group: barkGroup,
+          level: config.bark?.level || 'timeSensitive',
+          isArchive: config.bark?.isArchive ?? 1,
+        });
+      }
+    }
+  }
+
   if (errorAlerts.length > 0) {
     const summary = errorAlerts.map((e) => `• ${e.sourceName} (連敗 ${e.consecutiveFailures} 次): ${e.error}`).join('\n');
     console.warn(`\n⚠️ 以下來源連續失敗達閾值：\n${summary}`);
@@ -115,7 +175,7 @@ async function runSingleScan(config, enabledSources, state) {
       await sendBarkNotification(config.barkUrl, {
         title: '⚠️ 澳門戲院監控部分來源異常',
         body: summary,
-        group: config.bark?.group || 'GirlsUndPanzer',
+        group: barkGroup,
         level: 'active',
         isArchive: 1,
       }).catch((err) => console.error('[Bark 異常通知發送失敗]', err.message));
@@ -134,9 +194,9 @@ async function main() {
     }
     await sendBarkNotification(config.barkUrl, {
       title: '🎬 測試成功！澳門戲院監控已連線',
-      body: '《少女與戰車》開賣時，將會透過此方式發送時效性通知到你的 iPhone！',
+      body: '《青春豬頭少年》與《百變小櫻》開賣、加場或公布新特典時，將會透過此方式發送時效性通知到你的 iPhone！',
       url: 'https://www.macaumovie.com/tc',
-      group: config.bark?.group || 'GirlsUndPanzer',
+      group: config.bark?.group || 'MacauMovieMonitor',
       level: config.bark?.level || 'timeSensitive',
       isArchive: config.bark?.isArchive ?? 1,
     });

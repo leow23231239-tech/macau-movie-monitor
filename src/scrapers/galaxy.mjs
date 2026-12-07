@@ -38,10 +38,15 @@ export async function scrapeGalaxy(keywords) {
       const attr = entry.attributes;
       const targetUrl = attr.path;
       if (!targetUrl) continue;
+      let highlight = '';
+      try {
+        highlight = JSON.parse(attr.extension || '{}')?.highlight || '';
+      } catch {}
       const found = await fetchIcirenaGetSchedules(page, targetUrl, {
         cinema: '銀河影院（澳門銀河）',
         title: attr.filmName || attr.filmAnotherName,
         filmUniqueId: attr.filmUniqueId,
+        extraNotes: highlight ? [highlight] : [],
       });
       screenings.push(...found);
     }

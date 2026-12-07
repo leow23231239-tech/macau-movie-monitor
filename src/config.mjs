@@ -43,10 +43,21 @@ export function loadConfig() {
     sources[id] = false;
   }
 
+  const keywords = extraKeywords.length > 0 ? extraKeywords : fileConfig.keywords;
+  const movieTopics =
+    extraKeywords.length > 0
+      ? [{ id: 'custom', name: extraKeywords[0], keywords: extraKeywords, webQueries: extraKeywords.slice(0, 2) }]
+      : fileConfig.movieTopics || [{ id: 'default', name: keywords[0] || '電影', keywords, webQueries: keywords.slice(0, 2) }];
+
   return {
     ...fileConfig,
     sources,
-    keywords: extraKeywords.length > 0 ? extraKeywords : fileConfig.keywords,
+    keywords,
+    movieTopics,
+    bonusWeb: {
+      enabled: fileConfig.bonusWeb?.enabled !== false && process.env.DISABLE_BONUS_WEB !== '1',
+      maxAgeDays: Number(process.env.BONUS_MAX_AGE_DAYS || fileConfig.bonusWeb?.maxAgeDays || 45),
+    },
     barkUrl: (process.env.BARK_URL || '').trim(),
     testBark: process.env.TEST_BARK === 'true' || process.env.TEST_BARK === '1',
     stateFile: path.resolve(process.cwd(), process.env.STATE_FILE || 'state.json'),

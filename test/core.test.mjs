@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canonicalizeCinema, canonicalizeMovieTitle, isTargetMovie, normalizeText } from '../src/matcher.mjs';
-import { createEmptyState, processScanResults } from '../src/state.mjs';
+import { canonicalizeCinema, canonicalizeMovieTitle, isTargetMovie, normalizeText, resolveMovieTopic } from '../src/matcher.mjs';
+import { createEmptyState, processBonusResults, processScanResults } from '../src/state.mjs';
 import { buildBarkPayload, normalizeBarkEndpoint } from '../src/bark.mjs';
 import { extractCGVScreeningsForMovie } from '../src/scrapers/cgv.mjs';
+import { extractBonusSummaryFromText, extractScreeningBonus } from '../src/bonus.mjs';
+import { parseACGEventPosts, parseGoogleNewsRss } from '../src/scrapers/bonusWeb.mjs';
 
 test('matcher handles Traditional, Simplified, English, and punctuation variants', () => {
   const keywords = ['少女與戰車', '少女与战车', 'Girls und Panzer', 'Girls & Panzer'];
@@ -182,4 +184,92 @@ test('cgv extractor ignores shows belonging to unrelated movies', () => {
   assert.equal(onSale4dx[0].time, '18:30');
   assert.equal(onSale4dx[0].format, '4DX 日語');
   assert.equal(onSale4dx[0].hall, '4DX');
+});
+
+test('bonus extraction keeps bonus screening titles separate and extracts bonus tags cleanly', () => {
+  assert.notEqual(
+    canonicalizeMovieTitle('(2D 特典版) 劇場版 百變小櫻之再見MAGIC咭'),
+    canonicalizeMovieTitle('(粵語版) 劇場版 百變小櫻之再見MAGIC咭'),
+  );
+  assert.notEqual(
+    canonicalizeMovieTitle('(麻衣應援場) 青春豬頭少年不會夢到親愛好朋友'),
+    canonicalizeMovieTitle('青春豬頭少年不會夢到親愛好朋友'),
+  );
+
+  const b1 = extractScreeningBonus({
+    title: '(麻衣生日場) 青春豬頭少年不會夢到親愛好朋友',
+    tags: ['特典場', '2D'],
+    notes: [''],
+  });
+  assert.equal(b1, '麻衣生日場 / 特典場');
+
+  const b2 = extractScreeningBonus({
+    title: '《電影 名偵探光之美少女》角色海報特典場 (B)',
+    tags: ['Type I'],
+  });
+  assert.equal(b2, '角色海報特典場');
+
+  assert.equal(
+    extractScreeningBonus({
+      title: '青春豬頭少年不會夢到親愛好朋友',
+      tags: ['日語 (2D)', '日語', '2D'],
+      notes: [''],
+    }),
+    '',
+  );
+
+  const topics = [
+    { id: 'seishun_buta', name: '青春豬頭少年', keywords: ['青春豬頭少年', '青豬'] },
+    { id: 'cardcaptor_sakura', name: '劇場版 百變小櫻', keywords: ['百變小櫻', '庫洛魔法使'] },
+  ];
+  assert.equal(resolveMovieTopic('劇場版 百變小櫻之再見MAGIC咭', topics)?.id, 'cardcaptor_sakura');
+  assert.equal(resolveMovieTopic('(麻衣應援場) 青春豬頭少年不會夢到親愛好朋友', topics)?.id, 'seishun_buta');
+});
+
+test('bonus web parsers filter irrelevant noise and deduplicate bonus alerts in state', () => {
+  const topic = { id: 'cardcaptor_sakura', name: '劇場版 百變小櫻', keywords: ['百變小櫻', '庫洛魔法使'] };
+  const nowMs = Date.parse('2026-12-07T01:00:00Z');
+  const acgItems = parseACGEventPosts(
+    [
+      {
+        id: 50001,
+        date: '2026-12-06T10:00:00',
+        link: 'https://acgevent.com/archives/50001',
+        title: { rendered: '木棉花香港公佈《劇場版 百變小櫻之再見MAGIC咭》第一週特典' },
+        content: { rendered: '<p>凡購買《劇場版 百變小櫻之再見MAGIC咭》第一週戲票乙張，即送A3限定海報一張。</p>' },
+      },
+      {
+        id: 50002,
+        date: '2026-12-06T10:00:00',
+        link: 'https://acgevent.com/archives/50002',
+        title: { rendered: '百變小櫻期間限定店發售最新模型一番賞' },
+        content: { rendered: '<p>模型精品開賣</p>' },
+      },
+    ],
+    topic,
+    { maxAgeDays: 45, nowMs },
+  );
+  assert.equal(acgItems.length, 1);
+  assert.match(acgItems[0].summary, /即送A3限定海報一張/);
+
+  const rssXml = `
+    <rss><channel>
+      <item><title>百變小櫻劇場版香港上映 首週送角色透卡特典 - 香港01</title><link>https://example.com/1</link><pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate><source>香港01</source></item>
+      <item><title>百變小櫻展香港站開幕 打卡位一覽 - 香港01</title><link>https://example.com/2</link><pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate><source>香港01</source></item>
+    </channel></rss>`;
+  const rssItems = parseGoogleNewsRss(rssXml, topic, { maxAgeDays: 45, nowMs });
+  assert.equal(rssItems.length, 1);
+  assert.match(rssItems[0].title, /首週送角色透卡特典/);
+
+  const state = createEmptyState();
+  const r1 = processBonusResults(state, acgItems);
+  assert.equal(r1.bonusAlerts.length, 1);
+  assert.equal(r1.bonusesByTopic.get('cardcaptor_sakura').length, 1);
+  const r2 = processBonusResults(state, acgItems);
+  assert.equal(r2.bonusAlerts.length, 0);
+
+  assert.match(
+    extractBonusSummaryFromText('公告內容：凡購買12月10日(第一週)場次戲票，即送限量A3海報。'),
+    /即送限量A3海報/,
+  );
 });

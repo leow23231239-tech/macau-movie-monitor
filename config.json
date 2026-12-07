@@ -1,16 +1,68 @@
 {
   "keywords": [
-    "少女與戰車",
-    "少女与战车",
-    "Girls und Panzer",
-    "Girls & Panzer",
-    "ガールズ＆パンツァー",
-    "ガールズ&パンツァー"
+    "青春豬頭少年",
+    "青春猪头少年",
+    "青春期笨蛋",
+    "青豬",
+    "青猪",
+    "Rascal Does Not Dream",
+    "青春ブタ野郎",
+    "百變小櫻",
+    "百变小樱",
+    "魔法少女小櫻",
+    "魔法少女小樱",
+    "庫洛魔法使",
+    "库洛魔法使",
+    "魔卡少女櫻",
+    "魔卡少女樱",
+    "再見MAGIC咭",
+    "Cardcaptor Sakura",
+    "カードキャプターさくら"
+  ],
+  "movieTopics": [
+    {
+      "id": "seishun_buta",
+      "name": "青春豬頭少年",
+      "keywords": [
+        "青春豬頭少年",
+        "青春猪头少年",
+        "青春期笨蛋",
+        "青豬",
+        "青猪",
+        "Rascal Does Not Dream",
+        "青春ブタ野郎"
+      ],
+      "webQueries": [
+        "青春豬頭少年",
+        "青春豬頭"
+      ]
+    },
+    {
+      "id": "cardcaptor_sakura",
+      "name": "劇場版 百變小櫻",
+      "keywords": [
+        "百變小櫻",
+        "百变小樱",
+        "魔法少女小櫻",
+        "魔法少女小樱",
+        "庫洛魔法使",
+        "库洛魔法使",
+        "魔卡少女櫻",
+        "魔卡少女樱",
+        "再見MAGIC咭",
+        "Cardcaptor Sakura",
+        "カードキャプターさくら"
+      ],
+      "webQueries": [
+        "百變小櫻",
+        "庫洛魔法使"
+      ]
+    }
   ],
   "consecutiveErrorAlertThreshold": 6,
   "bark": {
     "level": "timeSensitive",
-    "group": "GirlsUndPanzer",
+    "group": "MacauMovieMonitor",
     "isArchive": 1
   },
   "sources": {
@@ -23,5 +75,9 @@
     "macaumovie": true,
     "hkmovie6": true,
     "cyberctm": true
+  },
+  "bonusWeb": {
+    "enabled": true,
+    "maxAgeDays": 45
   }
 }

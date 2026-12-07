@@ -1,3 +1,5 @@
+import { extractScreeningBonus } from '../bonus.mjs';
+
 export function formatMacauDateTime(tsMs) {
   const dt = new Date(Number(tsMs));
   if (Number.isNaN(dt.getTime())) return { date: '', time: '' };
@@ -20,7 +22,7 @@ export function formatMacauDateTime(tsMs) {
 /**
  * 解析 icirena `gop.alipic.icirena.own.schedule.getSchedules` 回傳結構
  */
-export function extractFromGetSchedules(bizValue, { cinema, title, url, filmUniqueId }) {
+export function extractFromGetSchedules(bizValue, { cinema, title, url, filmUniqueId, extraNotes = [] }) {
   const screenings = [];
   const films = bizValue?.films || [];
   for (const film of films) {
@@ -37,6 +39,11 @@ export function extractFromGetSchedules(bizValue, { cinema, title, url, filmUniq
         const version = sched.filmVersion || sched.realDimensionalName || '2D';
         const lang = sched.filmLang || film.filmLang || '';
         const format = lang ? `${version} ${lang}`.trim() : version;
+        const bonus = extractScreeningBonus({
+          title,
+          tags: [...(sched.scheduleTagList || []), ...(sched.privilegeTags || [])],
+          notes: [sched.hallInformation, ...extraNotes],
+        });
         screenings.push({
           cinema,
           title,
@@ -44,6 +51,7 @@ export function extractFromGetSchedules(bizValue, { cinema, title, url, filmUniq
           time,
           format,
           hall: sched.hallName || sched.hallInformation || '',
+          bonus,
           url,
         });
       }
@@ -55,7 +63,7 @@ export function extractFromGetSchedules(bizValue, { cinema, title, url, filmUniq
 /**
  * 在 Playwright 頁面開啟 icirena 場次頁並攔截 `schedule.getSchedules`
  */
-export async function fetchIcirenaGetSchedules(page, targetUrl, { cinema, title, filmUniqueId }) {
+export async function fetchIcirenaGetSchedules(page, targetUrl, { cinema, title, filmUniqueId, extraNotes = [] }) {
   let schedulePayload = null;
 
   const onResponse = async (res) => {
@@ -81,5 +89,5 @@ export async function fetchIcirenaGetSchedules(page, targetUrl, { cinema, title,
   }
 
   if (!schedulePayload) return [];
-  return extractFromGetSchedules(schedulePayload, { cinema, title, url: targetUrl, filmUniqueId });
+  return extractFromGetSchedules(schedulePayload, { cinema, title, url: targetUrl, filmUniqueId, extraNotes });
 }

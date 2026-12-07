@@ -1,4 +1,5 @@
 import { isTargetMovie } from '../matcher.mjs';
+import { extractScreeningBonus } from '../bonus.mjs';
 
 const BASE_URL = 'https://www.macaumovie.com';
 const HEADERS = {
@@ -39,6 +40,7 @@ function extractScreeningsFromMovie(movie, movieUrl) {
           date: slot.date,
           time: slot.value,
           format,
+          bonus: extractScreeningBonus({ title, tags: [format] }),
           url: movieUrl,
         });
       }

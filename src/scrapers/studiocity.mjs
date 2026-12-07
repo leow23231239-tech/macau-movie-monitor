@@ -1,4 +1,5 @@
 import { isTargetMovie } from '../matcher.mjs';
+import { extractScreeningBonus } from '../bonus.mjs';
 
 const BOOKING_PAGE_URL = 'https://www.studiocity-macau.com/tc/attractions/cinema-booking';
 const HEADERS = {
@@ -79,13 +80,20 @@ export async function scrapeStudioCity(keywords) {
       ? `https://movie.studiocity-macau.com/showtimes?wapid=SC_WEB_PROD_S_MPS&filmUniqueId=${film.filmUniqueId}&lang=zh-TW`
       : BOOKING_PAGE_URL;
 
+    const title = film.name || film.shortName || film.filmNameEn;
+    const bonus = extractScreeningBonus({
+      title,
+      tags: item.specialScheduleFlagList || [],
+      notes: [item.filmInfo],
+    });
     screenings.push({
       cinema: '影滙戲院（新濠影滙）',
-      title: film.name || film.shortName || film.filmNameEn,
+      title,
       date,
       time,
       format,
       hall: item.hallName || '',
+      bonus,
       url: item.ticketingUrl || fallbackUrl,
     });
   }

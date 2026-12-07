@@ -1,4 +1,5 @@
 import { isTargetMovie } from '../matcher.mjs';
+import { extractScreeningBonus } from '../bonus.mjs';
 
 const BASE_URL = 'https://cgv.com.mo';
 const HEADERS = {
@@ -97,13 +98,20 @@ export function extractCGVScreeningsForMovie(movie, shows = [], houses = [], mov
     const format = dialect ? `${attrFormat} ${dialect}`.trim() : attrFormat;
     const hall = houseMap.get(show.house?.id) || '';
 
+    const title = movie.title || movie.name;
+    const bonus = extractScreeningBonus({
+      title,
+      tags: [...(movie.tags || []), ...(show.tags || []), ...(show.manualTags || [])],
+      notes: [movie.note, movie.remarks, show.note, show.movie?.note],
+    });
     screenings.push({
       cinema: 'CGV 影院（星皓廣場）',
-      title: movie.title || movie.name,
+      title,
       date,
       time,
       format,
       hall,
+      bonus,
       url: movieUrl,
     });
   }

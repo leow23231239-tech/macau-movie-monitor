@@ -2,11 +2,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { canonicalizeCinema, canonicalizeFormat, canonicalizeMovieTitle } from './matcher.mjs';
 
+const AGGREGATOR_URL_RE = /(?:macaumovie\.com|cyberctm\.com|hkmovie6\.com)/i;
+
+function isOfficialCinemaUrl(url) {
+  return Boolean(url) && !AGGREGATOR_URL_RE.test(url);
+}
+
 export function createEmptyState() {
   return {
     version: 1,
     lastRunAt: null,
     cinemas: {},
+    bonuses: {},
     sourceHealth: {},
   };
 }
@@ -21,6 +28,7 @@ export function loadState(filePath) {
       version: 1,
       lastRunAt: parsed.lastRunAt || null,
       cinemas: parsed.cinemas || {},
+      bonuses: parsed.bonuses || {},
       sourceHealth: parsed.sourceHealth || {},
     };
   } catch {
@@ -104,12 +112,18 @@ export function processScanResults(state, sourceResults, { errorThreshold = 6, n
       };
 
       record.lastSeenAt = now;
-      if (item.url && !record.url) {
+      if (item.url && (!record.url || (!isOfficialCinemaUrl(record.url) && isOfficialCinemaUrl(item.url)))) {
         record.url = item.url;
       }
 
       const sessionKey = makeSessionKey(item);
       if (record.sessions[sessionKey]) {
+        if (item.url && !isOfficialCinemaUrl(record.sessions[sessionKey].url) && isOfficialCinemaUrl(item.url)) {
+          record.sessions[sessionKey].url = item.url;
+        }
+        if (item.bonus && !record.sessions[sessionKey].bonus) {
+          record.sessions[sessionKey].bonus = item.bonus;
+        }
         state.cinemas[movieKey] = record;
         continue;
       }
@@ -121,6 +135,7 @@ export function processScanResults(state, sourceResults, { errorThreshold = 6, n
         format: item.format || canonFormat,
         canonicalFormat: canonFormat,
         hall: item.hall || '',
+        bonus: item.bonus || '',
         url: item.url || '',
         source: result.sourceName,
         discoveredAt: now,
@@ -151,24 +166,27 @@ export function processScanResults(state, sourceResults, { errorThreshold = 6, n
           hasNewFormat: false,
           newFormats: new Set(),
           newDates: new Set(),
+          bonuses: new Set(),
           sessions: [],
         };
         newAlertsByCinema.set(movieKey, alertGroup);
       }
       const isSpecialFmt = /MX4D|4DX|IMAX|Dolby/i.test(canonFormat);
-      if (item.url && isSpecialFmt && !alertGroup.hasSpecialFormatUrl) {
+      if (item.url && ((isSpecialFmt && !alertGroup.hasSpecialFormatUrl) || (!isOfficialCinemaUrl(alertGroup.url) && isOfficialCinemaUrl(item.url)))) {
         alertGroup.url = item.url;
-        alertGroup.hasSpecialFormatUrl = true;
+        if (isSpecialFmt) alertGroup.hasSpecialFormatUrl = true;
       }
       if (!isBrandNewCinema && isNewDate) alertGroup.hasNewDate = true;
       if (!isBrandNewCinema && isNewFormat) alertGroup.hasNewFormat = true;
       alertGroup.newFormats.add(item.format || canonFormat);
       if (item.date) alertGroup.newDates.add(item.date);
+      if (item.bonus) alertGroup.bonuses.add(item.bonus);
       alertGroup.sessions.push({
         date: item.date,
         time: item.time,
         format: item.format || canonFormat,
         hall: item.hall || '',
+        bonus: item.bonus || '',
         url: item.url || record.url,
         source: result.sourceName,
       });
@@ -180,7 +198,46 @@ export function processScanResults(state, sourceResults, { errorThreshold = 6, n
       ...g,
       newFormats: [...g.newFormats],
       newDates: [...g.newDates],
+      bonuses: [...g.bonuses],
     })),
     errorAlerts,
   };
+}
+
+/**
+ * 比對外部網路特典情報與歷史 state.bonuses，回傳新發現的特典通知與依作品分組的最新已知特典清單。
+ */
+export function processBonusResults(state, bonusItems = [], { now = new Date().toISOString() } = {}) {
+  if (!state.bonuses) state.bonuses = {};
+  const bonusAlerts = [];
+
+  for (const item of bonusItems) {
+    if (!item?.id) continue;
+    const existing = state.bonuses[item.id];
+    if (existing) {
+      existing.lastSeenAt = now;
+      if (item.summary && !existing.summary) existing.summary = item.summary;
+      state.bonuses[item.id] = existing;
+      continue;
+    }
+    const record = {
+      ...item,
+      firstSeenAt: now,
+      lastSeenAt: now,
+    };
+    state.bonuses[item.id] = record;
+    bonusAlerts.push(record);
+  }
+
+  const byTopic = new Map();
+  for (const record of Object.values(state.bonuses)) {
+    const key = record.topicId || 'default';
+    if (!byTopic.has(key)) byTopic.set(key, []);
+    byTopic.get(key).push(record);
+  }
+  for (const list of byTopic.values()) {
+    list.sort((a, b) => Date.parse(b.publishedAt || b.firstSeenAt || 0) - Date.parse(a.publishedAt || a.firstSeenAt || 0));
+  }
+
+  return { bonusAlerts, bonusesByTopic: byTopic };
 }

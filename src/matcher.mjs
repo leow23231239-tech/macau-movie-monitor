@@ -66,11 +66,22 @@ export function canonicalizeFormat(rawFormat) {
 
 export function canonicalizeMovieTitle(rawTitle) {
   let s = String(rawTitle || '').trim();
-  // 剝除常見的版本、語言、特效廳前綴/後綴，避免同部電影因各戲院寫法不同而分成多筆狀態
+  // 剝除常見的版本、語言、特效廳前綴/後綴，但保留含特典/應援/生日/特別場等關鍵標記的括號
+  const BONUS_GUARD_RE = /特典|應援|应援|生日|感謝|感谢|特別場|特别场|優先|优先|禮物|礼物|贈品|赠品|徽章|海報|海报|色紙|色纸|透卡|掛飾|挂饰|紀念|纪念|首場|首场|終極|终极|早鳥|早鸟|套卡|小卡/i;
+  const FORMAT_BRACKET_RE = /(?:粵語|英語|日語|國語|普通話|語言|配音|字幕|版|2D|3D|4DX|MX4D|IMAX|Dolby|ATMOS|VIP)/i;
   s = s
-    .replace(/[(（][^()（）]*(?:粵語|英語|日語|國語|普通話|語言|配音|字幕|版|2D|3D|4DX|MX4D|IMAX|Dolby|ATMOS|VIP)[^()（）]*[)）]/gi, ' ')
+    .replace(/[(（][^()（）]*[)）]/g, (m) => (BONUS_GUARD_RE.test(m) ? ` ${m} ` : FORMAT_BRACKET_RE.test(m) ? ' ' : m))
     .replace(/\b(?:2D|3D|4DX|MX4D|IMAX|Dolby\s*Cinema|Dolby\s*Atmos|ATMOS|SphereX)\b/gi, ' ')
     .replace(/\s*[-–—]\s*(?:粵語版|英語版|日語版|國語版|4DX|MX4D|IMAX|2D|3D)\s*/gi, ' ');
   return normalizeText(s) || normalizeText(rawTitle);
+}
+
+export function resolveMovieTopic(title, movieTopics = []) {
+  for (const topic of movieTopics) {
+    if (isTargetMovie(title, topic.keywords || [])) {
+      return topic;
+    }
+  }
+  return null;
 }
 

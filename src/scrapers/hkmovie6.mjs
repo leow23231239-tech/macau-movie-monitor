@@ -1,5 +1,6 @@
 import vm from 'node:vm';
 import { isTargetMovie } from '../matcher.mjs';
+import { extractScreeningBonus } from '../bonus.mjs';
 
 const HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
@@ -84,6 +85,11 @@ export async function scrapeHKMovie6(keywords) {
               time,
               format,
               hall: show.house || '',
+              bonus: extractScreeningBonus({
+                title: movie.name,
+                tags: entry.versionsList || [],
+                notes: [entry.note, show.note],
+              }),
               url: show.url || cinema.url,
             });
           }

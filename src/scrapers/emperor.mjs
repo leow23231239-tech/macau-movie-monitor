@@ -1,5 +1,6 @@
 import { isTargetMovie } from '../matcher.mjs';
 import { withPage } from '../browser.mjs';
+import { extractScreeningBonus } from '../bonus.mjs';
 import { formatMacauDateTime } from './icirena.mjs';
 
 const EMPEROR_HOME = 'https://www.emperorcinemas.com/?wapid=ECML_WEB_PROD_S_MPS&cinemaId=57011';
@@ -116,13 +117,20 @@ export async function scrapeEmperor(keywords) {
           const ver = sched.filmTheatreName || sched.filmVersion || sched.realDimensionalName || '2D';
           const lang = sched.filmLang || '';
           const format = lang ? `${ver} ${lang}`.trim() : ver;
+          const title = film.filmName || film.filmEnName;
+          const bonus = extractScreeningBonus({
+            title,
+            tags: [...(sched.scheduleTagList || []), ...(sched.privilegeTags || [])],
+            notes: [sched.hallInformation, film.filmNews],
+          });
           screenings.push({
             cinema: '英皇戲院（澳門葡京人）',
-            title: film.filmName || film.filmEnName,
+            title,
             date,
             time,
             format,
             hall: sched.hallName || '',
+            bonus,
             url: targetUrl,
           });
         }
