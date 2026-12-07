@@ -11,6 +11,8 @@ const BONUS_INFO_RE =
 
 const CINEMA_OR_DIST_RE = /戲院|影院|影城|電影|上映|場次|戲票|購票|入場|木棉花|Muse|新映|羚邦|MCL|英皇|銀河|新濠|Studio City|CGV|博納|百老匯/i;
 const NOISE_EVENT_RE = /(?:展覽|主題Cafe|咖啡廳|模型|黏土人|一番賞|手辦|Pop Up Store|期間限定店)/i;
+const TAIWAN_ONLY_RE = /(?:全台|台灣|臺灣|台北|新北|桃園|台中|臺中|台南|臺南|高雄|威秀|秀泰|國賓|新光影城|美麗華|松菸|in89|樂聲)/i;
+const HK_MACAU_RE = /(?:香港|澳門|港澳|木棉花香港|Muse\s*HK|新映|羚邦|MCL|英皇|百老匯|銀河|新濠|CGV|博納)/i;
 
 export function decodeHtmlText(html) {
   return String(html || '')
@@ -86,6 +88,7 @@ export function parseGoogleNewsRss(xmlText = '', topic, { maxAgeDays = 45, nowMs
     if (!isTargetMovie(title, topic.keywords || [])) continue;
     if (!BONUS_INFO_RE.test(title)) continue;
     if (NOISE_EVENT_RE.test(title) && !/(?:戲院|電影|上映|入場|戲票)/.test(title)) continue;
+    if (TAIWAN_ONLY_RE.test(title) && !HK_MACAU_RE.test(title)) continue;
 
     const cleanKey = normalizeText(title).slice(0, 80);
     if (!cleanKey) continue;

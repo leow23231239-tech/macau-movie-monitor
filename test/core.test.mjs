@@ -256,6 +256,7 @@ test('bonus web parsers filter irrelevant noise and deduplicate bonus alerts in 
     <rss><channel>
       <item><title>百變小櫻劇場版香港上映 首週送角色透卡特典 - 香港01</title><link>https://example.com/1</link><pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate><source>香港01</source></item>
       <item><title>百變小櫻展香港站開幕 打卡位一覽 - 香港01</title><link>https://example.com/2</link><pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate><source>香港01</source></item>
+      <item><title>百變小櫻劇場版全台上映 威秀獨家送A3海報特典 - 電影神搜</title><link>https://example.com/3</link><pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate><source>電影神搜</source></item>
     </channel></rss>`;
   const rssItems = parseGoogleNewsRss(rssXml, topic, { maxAgeDays: 45, nowMs });
   assert.equal(rssItems.length, 1);
