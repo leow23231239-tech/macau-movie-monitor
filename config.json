@@ -23,7 +23,20 @@
     "魔卡少女樱",
     "再見MAGIC咭",
     "Cardcaptor Sakura",
-    "カードキャプターさくら"
+    "カードキャプターさくら",
+    "樂園追放",
+    "乐园追放",
+    "心之共鳴",
+    "心之共鸣",
+    "Expelled from Paradise",
+    "楽園追放",
+    "吹響吧！上低音號",
+    "吹响吧！上低音号",
+    "上低音號",
+    "上低音号",
+    "Sound! Euphonium",
+    "Sound Euphonium",
+    "響け！ユーフォニアム"
   ],
   "movieTopics": [
     {
@@ -77,6 +90,39 @@
       "webQueries": [
         "百變小櫻",
         "庫洛魔法使"
+      ]
+    },
+    {
+      "id": "expelled_from_paradise",
+      "name": "樂園追放",
+      "keywords": [
+        "樂園追放",
+        "乐园追放",
+        "心之共鳴",
+        "心之共鸣",
+        "Expelled from Paradise",
+        "楽園追放"
+      ],
+      "webQueries": [
+        "樂園追放",
+        "心之共鳴"
+      ]
+    },
+    {
+      "id": "sound_euphonium",
+      "name": "吹響吧！上低音號",
+      "keywords": [
+        "吹響吧！上低音號",
+        "吹响吧！上低音号",
+        "上低音號",
+        "上低音号",
+        "Sound! Euphonium",
+        "Sound Euphonium",
+        "響け！ユーフォニアム"
+      ],
+      "webQueries": [
+        "吹響吧！上低音號",
+        "上低音號"
       ]
     }
   ],
