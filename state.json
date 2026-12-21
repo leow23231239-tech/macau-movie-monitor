@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRunAt": "2026-12-20T21:03:25.653Z",
+  "lastRunAt": "2026-12-21T00:22:47.685Z",
   "cinemas": {
     "galaxy::青春豬頭少年不會夢到親愛好朋友": {
       "cinemaId": "galaxy",
@@ -8,7 +8,7 @@
       "title": "青春豬頭少年不會夢到親愛好朋友",
       "url": "https://cinematicketing.galaxymacau.com/showtimes?wapid=GALAXY_WEB_PROD_S_MPS&cinemaId=53001&filmUniqueId=f4ed37559670&filmId=f4ed37559670JP1&lang=zh_TW",
       "firstSeenAt": "2026-12-07T01:44:19.876Z",
-      "lastSeenAt": "2026-12-20T21:03:25.643Z",
+      "lastSeenAt": "2026-12-21T00:22:47.682Z",
       "datesSeen": [
         "2026-12-07",
         "2026-12-08",
@@ -298,7 +298,7 @@
       "title": "青春豬頭少年不會夢到親愛好朋友",
       "url": "https://www.emperorcinemas.com/seat?wapid=ECML_WEB_PROD_S_MPS&scheduleId=618878&cinemaId=57011&lang=zh_TW&utm_f=hkmovie6app",
       "firstSeenAt": "2026-12-07T01:44:19.876Z",
-      "lastSeenAt": "2026-12-20T21:03:25.643Z",
+      "lastSeenAt": "2026-12-21T00:22:47.682Z",
       "datesSeen": [
         "2026-12-07",
         "2026-12-08",
@@ -1072,7 +1072,7 @@
       "title": "劇場版 百變小櫻之再見MAGIC咭",
       "url": "https://www.emperorcinemas.com/showtimes?wapid=ECML_WEB_PROD_S_MPS&filmUniqueId=2d6bcc6810c0",
       "firstSeenAt": "2026-12-07T11:47:06.820Z",
-      "lastSeenAt": "2026-12-20T21:03:25.643Z",
+      "lastSeenAt": "2026-12-21T00:22:47.682Z",
       "datesSeen": [
         "2026-12-10",
         "2026-12-11",
@@ -1251,7 +1251,7 @@
       "title": "劇場版 百變小櫻 之再見Magic 咭",
       "url": "https://movie.studiocity-macau.com/seat?wapid=SC_WEB_PROD_S_MPS&scheduleId=621949&cinemaId=590001&lang=zh_TW",
       "firstSeenAt": "2026-12-08T05:58:16.399Z",
-      "lastSeenAt": "2026-12-20T21:03:25.643Z",
+      "lastSeenAt": "2026-12-21T00:22:47.682Z",
       "datesSeen": [
         "2026-12-13",
         "2026-12-12",
@@ -1623,7 +1623,7 @@
       "title": "劇場版 百變小櫻之再見MAGIC咭",
       "url": "https://cgv.com.mo/zh/movies/1206",
       "firstSeenAt": "2026-12-08T06:31:28.956Z",
-      "lastSeenAt": "2026-12-20T21:03:25.643Z",
+      "lastSeenAt": "2026-12-21T00:22:47.682Z",
       "datesSeen": [
         "2026-12-10",
         "2026-12-11",
@@ -1962,7 +1962,7 @@
       "title": "(粵語版) 劇場版 百變小櫻之再見MAGIC咭",
       "url": "https://cinematicketing.galaxymacau.com/showtimes?wapid=GALAXY_WEB_PROD_S_MPS&cinemaId=53001&filmUniqueId=0b4ec513b6c3&filmId=0b4ec513b6c3HK1&lang=zh_TW",
       "firstSeenAt": "2026-12-08T08:53:20.111Z",
-      "lastSeenAt": "2026-12-20T21:03:25.643Z",
+      "lastSeenAt": "2026-12-21T00:22:47.682Z",
       "datesSeen": [
         "2026-12-10",
         "2026-12-11",
@@ -2301,7 +2301,7 @@
       "title": "劇場版 百變小櫻之再見MAGIC咭",
       "url": "https://www.macaumovie.com/tc/movies/a35661a8-1967-4571-9b0c-56ab60eff89f",
       "firstSeenAt": "2026-12-09T01:16:33.135Z",
-      "lastSeenAt": "2026-12-20T21:03:25.643Z",
+      "lastSeenAt": "2026-12-21T00:22:47.682Z",
       "datesSeen": [
         "2026-12-11",
         "2026-12-12",
@@ -3035,7 +3035,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40513",
       "firstSeenAt": "2026-12-07T01:44:19.875Z",
-      "lastSeenAt": "2026-12-20T21:03:25.642Z"
+      "lastSeenAt": "2026-12-21T00:22:47.681Z"
     },
     "acgevent:40555": {
       "id": "acgevent:40555",
@@ -3047,7 +3047,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40555",
       "firstSeenAt": "2026-12-07T01:44:19.875Z",
-      "lastSeenAt": "2026-12-20T21:03:25.642Z"
+      "lastSeenAt": "2026-12-21T00:22:47.681Z"
     },
     "acgevent:40557": {
       "id": "acgevent:40557",
@@ -3059,7 +3059,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40557",
       "firstSeenAt": "2026-12-07T01:44:19.875Z",
-      "lastSeenAt": "2026-12-20T21:03:25.642Z"
+      "lastSeenAt": "2026-12-21T00:22:47.681Z"
     },
     "acgevent:40561": {
       "id": "acgevent:40561",
@@ -3071,7 +3071,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40561",
       "firstSeenAt": "2026-12-07T01:44:19.875Z",
-      "lastSeenAt": "2026-12-20T21:03:25.642Z"
+      "lastSeenAt": "2026-12-21T00:22:47.681Z"
     },
     "acgevent:40572": {
       "id": "acgevent:40572",
@@ -3083,7 +3083,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40572",
       "firstSeenAt": "2026-12-07T01:44:19.875Z",
-      "lastSeenAt": "2026-12-20T21:03:25.642Z"
+      "lastSeenAt": "2026-12-21T00:22:47.681Z"
     },
     "acgevent:40583": {
       "id": "acgevent:40583",
@@ -3095,7 +3095,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40583",
       "firstSeenAt": "2026-12-07T01:44:19.875Z",
-      "lastSeenAt": "2026-12-20T21:03:25.642Z"
+      "lastSeenAt": "2026-12-21T00:22:47.681Z"
     },
     "acgevent:41785": {
       "id": "acgevent:41785",
@@ -3107,7 +3107,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/41785",
       "firstSeenAt": "2026-12-07T08:04:31.903Z",
-      "lastSeenAt": "2026-12-20T21:03:25.642Z"
+      "lastSeenAt": "2026-12-21T00:22:47.681Z"
     },
     "acgevent:40504": {
       "id": "acgevent:40504",
@@ -3119,7 +3119,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/40504",
       "firstSeenAt": "2026-12-07T08:04:31.903Z",
-      "lastSeenAt": "2026-12-20T21:03:25.642Z"
+      "lastSeenAt": "2026-12-21T00:22:47.681Z"
     },
     "acgevent:41820": {
       "id": "acgevent:41820",
@@ -3131,7 +3131,7 @@
       "sourceName": "ACGEvent 動漫情報",
       "url": "https://acgevent.com/archives/41820",
       "firstSeenAt": "2026-12-18T10:40:38.799Z",
-      "lastSeenAt": "2026-12-20T21:03:25.642Z"
+      "lastSeenAt": "2026-12-21T00:22:47.681Z"
     }
   },
   "sourceHealth": {
@@ -3139,35 +3139,35 @@
       "sourceName": "銀河影院官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-20T21:03:25.643Z",
+      "lastSuccessAt": "2026-12-21T00:22:47.682Z",
       "alerted": false
     },
     "cgv": {
       "sourceName": "CGV 澳門官網",
-      "consecutiveFailures": 1,
-      "lastError": "The operation was aborted due to timeout",
-      "lastSuccessAt": "2026-12-20T17:52:37.772Z",
+      "consecutiveFailures": 0,
+      "lastError": null,
+      "lastSuccessAt": "2026-12-21T00:22:47.682Z",
       "alerted": false
     },
     "studiocity": {
       "sourceName": "新濠影滙官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-20T21:03:25.643Z",
+      "lastSuccessAt": "2026-12-21T00:22:47.682Z",
       "alerted": false
     },
     "passion": {
       "sourceName": "戀愛・電影館官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-20T21:03:25.643Z",
+      "lastSuccessAt": "2026-12-21T00:22:47.682Z",
       "alerted": false
     },
     "macaumovie": {
       "sourceName": "MacauMovie 澳門即映",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-20T21:03:25.643Z",
+      "lastSuccessAt": "2026-12-21T00:22:47.682Z",
       "alerted": false
     },
     "hkmovie6": {
@@ -3181,21 +3181,21 @@
       "sourceName": "CyberCTM 澳門電影",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-20T21:03:25.643Z",
+      "lastSuccessAt": "2026-12-21T00:22:47.682Z",
       "alerted": false
     },
     "emperor": {
       "sourceName": "英皇戲院官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-20T21:03:25.643Z",
+      "lastSuccessAt": "2026-12-21T00:22:47.682Z",
       "alerted": false
     },
     "bona": {
       "sourceName": "博納影城官網",
       "consecutiveFailures": 0,
       "lastError": null,
-      "lastSuccessAt": "2026-12-20T21:03:25.643Z",
+      "lastSuccessAt": "2026-12-21T00:22:47.682Z",
       "alerted": false
     }
   }
